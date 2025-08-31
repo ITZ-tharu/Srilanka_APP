@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Welcome - Sri Lanka App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      /* Background is now handled by the video and overlay */
+      background-color: rgba(10,10,10,0.6); /* Fallback color */
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.8s ease; /* Transition for background color change */
+      animation: backgroundPulse 15s infinite alternate; /* Background overlay pulse */
+      position: relative; /* Needed for z-index context for main content */
+    }
+
+    /* Video Background Styles */
+    #video-background {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      min-width: 100%;
+      min-height: 100%;
+      width: auto;
+      height: auto;
+      z-index: -100; /* Place behind all content */
+      background-size: cover;
+      overflow: hidden; /* Prevent scrollbars from video */
+      object-fit: cover; /* Ensures video covers the entire area */
+      filter: brightness(0.7); /* Optional: Darken the video slightly */
+      transition: filter 0.8s ease; /* Transition for filter changes */
+    }
+
+    /* Top Navigation Bar Styles */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border-radius: 0 0 20px 20px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    nav h1 {
+      display: flex;
+      align-items: center;
+      font-size: 1.7rem;
+      font-weight: 700;
+      gap: 10px;
+      color: #222;
+      margin: 0;
+    }
+    #navLogo {
+      height: 100px;
+      width: auto;
+    }
+
+    .nav-items-container {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #555;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      min-width: 60px;
+      position: relative; /* For tooltip */
+      cursor: pointer; /* Indicate clickable */
+    }
+
+    .nav-item .icon {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+      color: #777;
+      transition: color 0.3s ease;
+    }
+
+    .nav-item span {
+      transition: color 0.3s ease;
+    }
+
+    /* Active state for navigation item */
+    .nav-item.active {
+      background-color: #e6f0ff;
+      color: #3f51b5;
+    }
+
+    .nav-item.active .icon {
+      color: #3f51b5;
+    }
+
+    .nav-item.active span {
+        color: #3f51b5;
+        font-weight: 600;
+    }
+
+    /* Optional: Hover effect for non-active items */
+    .nav-item:not(.active):hover {
+        background-color: #f5f5f5;
+        color: #333;
+        transform: translateY(-3px) scale(1.05); /* Subtle lift and pop on hover */
+    }
+    .nav-item:not(.active):hover .icon {
+        color: #333;
+        animation: iconBounce 0.6s ease; /* Icon bounce on hover */
+    }
+    .nav-item:not(.active):hover span {
+        color: #333; /* Text color change on hover */
+    }
+
+    /* Tooltip for navigation items */
+    .nav-item::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 0.7rem;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 1000; /* Ensure tooltip is above other elements */
+    }
+
+    .nav-item:hover::after {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Styles for general buttons in the nav (lang, theme, logout) */
+    .nav-item.button-like {
+        display: flex;
+        flex-direction: row;
+        gap: 5px;
+        background: transparent;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 30px;
+        color: #555;
+        font-weight: 500;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        cursor: pointer; /* Indicate clickable */
+    }
+    .nav-item.button-like:hover {
+        background: #f5f5f5;
+        color: #333;
+        transform: translateY(-3px) scale(1.05);
+    }
+    .nav-item.button-like .icon {
+        font-size: 1.2rem;
+        margin-bottom: 0;
+    }
+    .nav-item.button-like:hover .icon {
+      animation: iconBounce 0.6s ease; /* Icon bounce on hover for buttons */
+    }
+    .nav-item.button-like:hover span {
+      color: #333;
+    }
+
+
+    main {
+      flex: 1;
+      padding: 3rem 2rem;
+      max-width: 900px;
+      margin: 4rem auto 2rem;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      animation: fadeInUp 1s ease-out;
+      position: relative; /* For floating elements */
+      overflow: hidden; /* To contain floating elements */
+    }
+
+    /* Floating background elements */
+    .floating-element {
+        position: absolute;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 15s infinite ease-in-out alternate; /* Slower, more varied float */
+        z-index: -1;
+    }
+    .floating-element:nth-child(1) { top: 10%; left: 5%; width: 50px; height: 50px; animation-delay: 0s; }
+    .floating-element:nth-child(2) { top: 80%; left: 20%; width: 80px; height: 80px; animation-delay: 2.5s; }
+    .floating-element:nth-child(3) { top: 30%; right: 10%; width: 60px; height: 60px; animation-delay: 5s; }
+    .floating-element:nth-child(4) { bottom: 5%; right: 15%; width: 70px; height: 70px; animation-delay: 7.5s; }
+
+    @keyframes float {
+        0% { transform: translateY(0px) rotate(0deg) scale(1); }
+        50% { transform: translateY(-25px) rotate(15deg) scale(1.05); } /* More movement */
+        100% { transform: translateY(0px) rotate(0deg) scale(1); }
+    }
+
+
+    .welcome-text {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 15px;
+      text-shadow: 0 0 25px rgba(255,204,112,0.8);
+      animation: pulse 3s infinite alternate, waveText 1.5s ease-out forwards; /* Wave effect on load */
+      display: inline-block; /* Required for waveText animation */
+      opacity: 0; /* Start hidden for animation */
+      animation-delay: 0.5s;
+    }
+    @keyframes pulse {
+      0% { text-shadow: 0 0 25px #ffcc70; }
+      100% { text-shadow: 0 0 50px #fff; }
+    }
+    /* Wave text animation */
+    @keyframes waveText {
+      0% { transform: translateY(20px); opacity: 0; }
+      20% { transform: translateY(-10px); opacity: 1; }
+      40% { transform: translateY(5px); }
+      60% { transform: translateY(-2px); }
+      80% { transform: translateY(1px); }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .description {
+      font-size: 1.3rem;
+      margin-bottom: 2.5rem;
+      color: #ffebc4;
+      overflow: hidden; /* For typewriter effect */
+      white-space: nowrap; /* For typewriter effect */
+      border-right: .15em solid orange; /* The blinking cursor */
+      animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite; /* Typewriter */
+      width: 0; /* Start hidden for typing effect */
+      animation-fill-mode: forwards; /* Keep final state of animation */
+      animation-delay: 1.5s; /* Delay start after welcome text */
+    }
+
+    /* Typewriter effect */
+    @keyframes typing {
+      from { width: 0 }
+      to { width: 100% }
+    }
+    /* Blinking cursor */
+    @keyframes blink-caret {
+      from, to { border-color: transparent }
+      50% { border-color: orange; }
+    }
+
+    #dateTime {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #ffcc70;
+  margin-bottom: 1.5rem;
+  letter-spacing: 2px;
+  text-shadow: 0 0 8px rgba(255, 204, 112, 0.8), 0 0 15px rgba(255, 204, 112, 0.6);
+  animation: fadeIn 1s ease-out forwards, glowPulse 2s infinite alternate;
+  opacity: 0; /* Fade in when loaded */
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+@keyframes glowPulse {
+  0% { text-shadow: 0 0 5px #ffcc70, 0 0 10px #ffcc70; }
+  100% { text-shadow: 0 0 15px #fff, 0 0 30px #ffcc70; }
+}
+
+/* Flip effect when updating */
+.flip {
+  animation: flipAnim 0.6s ease;
+}
+@keyframes flipAnim {
+  0%   { transform: rotateX(0deg); opacity: 0.6; }
+  50%  { transform: rotateX(90deg); opacity: 0; }
+  100% { transform: rotateX(0deg); opacity: 1; }
+}
+
+    /* New section: Discover Sri Lanka */
+    .discover-section {
+        margin-top: 3rem;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        opacity: 0;
+        animation: fadeIn 1s ease-out forwards;
+        animation-delay: 2.5s;
+    }
+    .discover-section h3 {
+        color: #ffcc70;
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #ffcc70;
+        padding-bottom: 10px;
+    }
+
+    .discovery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .discovery-card {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 20px 15px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0; /* Start hidden for stagger animation */
+        animation: scaleUp 0.6s ease-out forwards;
+    }
+    .discovery-card:nth-child(1) { animation-delay: 3s; }
+    .discovery-card:nth-child(2) { animation-delay: 3.2s; }
+    .discovery-card:nth-child(3) { animation-delay: 3.4s; }
+    .discovery-card:nth-child(4) { animation-delay: 3.6s; }
+    .discovery-card:nth-child(5) { animation-delay: 3.8s; }
+
+    .discovery-card:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-5px) scale(1.03);
+        box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+    }
+
+    .discovery-card:active {
+        transform: translateY(2px) scale(0.98);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        animation: cardPress 0.2s ease-out;
+    }
+
+    .discovery-card .icon {
+        font-size: 2.5rem;
+        color: #ffdeb3;
+        margin-bottom: 10px;
+        transition: color 0.3s ease;
+    }
+    .discovery-card:hover .icon {
+        color: #fff;
+    }
+
+    .discovery-card span {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #ffebc4;
+    }
+    .discovery-card:hover span {
+        color: #fff;
+    }
+
+    /* Sri Lanka Map Section */
+    #sriLankaMap {
+        margin-top: 3rem;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        opacity: 0;
+        animation: fadeInUp 1s ease-out forwards;
+        animation-delay: 4.5s; /* Delay after discovery cards */
+        text-align: center;
+    }
+    #sriLankaMap h3 {
+        color: #ffcc70;
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #ffcc70;
+        padding-bottom: 10px;
+    }
+    #sriLankaMap img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        margin-top: 15px;
+        animation: mapPulse 5s infinite alternate; /* Subtle pulse animation for map */
+    }
+
+    .map-legend {
+        margin-top: 20px;
+        font-size: 0.9rem;
+        color: #ffebc4;
+    }
+    .map-legend p {
+        margin-bottom: 5px;
+    }
+
+    /* Styles for general buttons in the nav (lang, theme, logout) */
+    .nav-item.button-like {
+        display: flex;
+        flex-direction: row;
+        gap: 5px;
+        background: transparent;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 30px;
+        color: #555;
+        font-weight: 500;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        cursor: pointer; /* Indicate clickable */
+    }
+    .nav-item.button-like:hover {
+        background: #f5f5f5;
+        color: #333;
+        transform: translateY(-3px) scale(1.05);
+    }
+    .nav-item.button-like .icon {
+        font-size: 1.2rem;
+        margin-bottom: 0;
+    }
+    .nav-item.button-like:hover .icon {
+      animation: iconBounce 0.6s ease; /* Icon bounce on hover for buttons */
+    }
+    .nav-item.button-like:hover span {
+      color: #333;
+    }
+
+
+    /* Existing info sections */
+    .info-section {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 2rem;
+        text-align: left;
+        opacity: 0;
+        animation: fadeIn 1s ease-out forwards;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .info-section h3 {
+        color: #ffcc70;
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        border-bottom: 2px solid #ffcc70;
+        padding-bottom: 5px;
+    }
+    .info-section p, .info-section ul {
+        color: #eee;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+    .info-section ul {
+        list-style-type: disc;
+        padding-left: 20px;
+    }
+    .info-section li {
+        margin-bottom: 5px;
+    }
+
+    /* Animation delays for info sections - adjusted after adding new sections */
+    #quickFactsSection { animation-delay: 5s; }
+    #culturalInsightSection { animation-delay: 5.5s; }
+    #toponymySection { animation-delay: 6s; }
+    #historySection { animation-delay: 6.5s; }
+    #governmentSection { animation-delay: 7s; }
+    #economySection { animation-delay: 7.5s; }
+    #demographicsSection { animation-delay: 8s; }
+    #humanRightsSection { animation-delay: 8.5s; }
+
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      animation: slideInUp 1s ease-out forwards; /* Slide in group */
+      opacity: 0; /* Start hidden for animation */
+      animation-delay: 9s; /* Delay after all info sections */
+      margin-top: 2rem;
+    }
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(50px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-group button {
+      background: #ffcc70;
+      color: #222;
+      border: none;
+      padding: 14px 32px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      animation: bounceIn 1s ease-out forwards; /* Individual button animation */
+      opacity: 0; /* Start hidden for animation */
+    }
+
+    .btn-group button:nth-child(1) { animation-delay: 9.3s; } /* Staggered delays */
+    .btn-group button:nth-child(2) { animation-delay: 9.6s; }
+
+    .btn-group button:hover {
+      background: #ffdea0;
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    /* Button press effect */
+    .btn-group button:active {
+        transform: translateY(2px) scale(0.98);
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+      background: rgba(0,0,0,0.4);
+      animation: fadeInUp 1s ease-out;
+      animation-delay: 10s; /* Delay footer appearance after buttons */
+      opacity: 0;
+      animation-fill-mode: forwards;
+    }
+
+    /* Dark Mode */
+    body.dark-mode {
+      background-color: rgba(15,32,39,0.7); /* Darker overlay for dark mode */
+      color: #ddd;
+    }
+    body.dark-mode #video-background {
+        filter: brightness(0.4); /* Make video darker in dark mode */
+    }
+    body.dark-mode nav {
+      background: rgba(0, 0, 0, 0.8);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+    body.dark-mode nav h1 {
+        color: #fff;
+    }
+    body.dark-mode .nav-item .icon {
+        color: #bbb;
+    }
+    body.dark-mode .nav-item span {
+        color: #ccc;
+    }
+    body.dark-mode .nav-item.active {
+        background-color: #555;
+    }
+    body.dark-mode .nav-item.active .icon {
+        color: #ffcc70;
+    }
+    body.dark-mode .nav-item.active span {
+        color: #ffcc70;
+    }
+    body.dark-mode .nav-item:not(.active):hover {
+        background-color: #444;
+        color: #eee;
+    }
+    body.dark-mode .nav-item:not(.active):hover .icon {
+        color: #eee;
+    }
+    body.dark-mode .nav-item.button-like {
+        color: #ccc;
+    }
+    body.dark-mode .nav-item.button-like:hover {
+        background: #444;
+        color: #eee;
+    }
+    body.dark-mode .nav-item::after {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #222;
+    }
+    body.dark-mode .info-section, body.dark-mode .discover-section, body.dark-mode #sriLankaMap {
+        background: rgba(255, 255, 255, 0.05);
+    }
+    body.dark-mode .info-section h3, body.dark-mode .discover-section h3, body.dark-mode #sriLankaMap h3 {
+        color: #ffc;
+    }
+    body.dark-mode .info-section p, body.dark-mode .info-section ul, body.dark-mode #sriLankaMap .map-legend {
+        color: #ccc;
+    }
+    body.dark-mode .discovery-card {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    body.dark-mode .discovery-card:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+    body.dark-mode .discovery-card .icon {
+        color: #ffc;
+    }
+    body.dark-mode .discovery-card:hover .icon {
+        color: #fff;
+    }
+    body.dark-mode .discovery-card span {
+        color: #ddd;
+    }
+    body.dark-mode .discovery-card:hover span {
+        color: #fff;
+    }
+
+
+    #loader {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, transform 0.5s ease; /* Add transform for bounce */
+    }
+    .spinner {
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #ffcc70;
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+
+    /* Feedback Modal Animations */
+    #feedbackModal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 9999;
+      display: flex; /* Changed from none to flex by JS */
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #feedbackModal.show {
+        opacity: 1;
+        visibility: visible;
+    }
+    #feedbackModal form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      color: #000;
+      transform: scale(0.8);
+      opacity: 0;
+      animation: modalBounceIn 0.5s forwards;
+    }
+    #feedbackModal.show form {
+      animation: modalBounceIn 0.5s forwards;
+    }
+    @keyframes modalBounceIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    /* Used for hiding the modal with animation */
+    #feedbackModal.hide form {
+        animation: modalBounceOut 0.3s forwards;
+    }
+    @keyframes modalBounceOut {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(0.8); opacity: 0; }
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+      70% {
+        transform: scale(0.9);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes iconBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Adjust backgroundPulse to only affect background-color, not background-image/gradient */
+    @keyframes backgroundPulse {
+        0% { background-color: rgba(10,10,10,0.6); }
+        50% { background-color: rgba(20,20,20,0.7); }
+        100% { background-color: rgba(10,10,10,0.6); }
+    }
+     body.dark-mode @keyframes backgroundPulse {
+        0% { background-color: rgba(15,32,39,0.7); }
+        50% { background-color: rgba(25,40,50,0.8); }
+        100% { background-color: rgba(15,32,39,0.7); }
+    }
+
+    @keyframes scaleUp {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes cardPress {
+        0% { transform: scale(1); }
+        100% { transform: scale(0.98); }
+    }
+
+    @keyframes mapPulse {
+        0% { transform: scale(1); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        50% { transform: scale(1.01); box-shadow: 0 6px 15px rgba(0,0,0,0.4); }
+        100% { transform: scale(1); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    }
+
+    /* Media queries for responsiveness */
+    @media (max-width: 768px) {
+        nav {
+            flex-direction: column;
+            padding: 10px 15px;
+            gap: 10px;
+            border-radius: 0;
+        }
+        .nav-items-container {
+            width: 100%;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .nav-item {
+            padding: 6px 8px;
+            font-size: 0.75rem;
+            min-width: unset;
+        }
+        .nav-item .icon {
+            font-size: 1.3rem;
+            margin-bottom: 2px;
+        }
+        .nav-item.button-like {
+            padding: 6px 8px;
+            font-size: 0.75rem;
+        }
+        .nav-item.button-like .icon {
+            font-size: 1rem;
+        }
+        .welcome-text {
+            font-size: 2.2rem;
+        }
+        .description {
+            font-size: 1rem;
+        }
+        main {
+            padding: 2rem 1rem;
+            margin: 2rem auto;
+        }
+        .info-section, .discover-section, #sriLankaMap {
+            padding: 15px;
+        }
+        .discovery-grid {
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        .discovery-card .icon {
+            font-size: 2rem;
+        }
+        .discovery-card span {
+            font-size: 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .nav-items-container {
+            justify-content: center;
+        }
+        .btn-group {
+            flex-direction: column;
+            gap: 15px;
+        }
+        .btn-group button {
+            width: 80%;
+            margin: 0 auto;
+        }
+        .description {
+          white-space: normal; /* Allow text to wrap on small screens */
+          border-right: none; /* Hide cursor on wrapped text */
+          animation: fadeIn 1.5s ease-out forwards; /* Use simple fade for description */
+          width: auto;
+        }
+        /* Override typing animation for small screens */
+        @keyframes typing {
+          from { width: 0 }
+          to { width: auto }
+        }
+        .discover-section h3, #sriLankaMap h3 {
+            font-size: 1.5rem;
+        }
+        .discovery-grid {
+            grid-template-columns: 1fr; /* Stack cards vertically on very small screens */
+            gap: 10px;
+        }
+        .discovery-card {
+            padding: 15px 10px;
+        }
+        .map-legend {
+            font-size: 0.8rem;
+        }
+    }
+
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+<div id="loader"><div class="spinner"></div></div>
+
+<video autoplay muted loop playsinline id="video-background" poster="https://i.postimg.cc/Fs7FcN2G/bg.jpg">
+  <source src="video.mp4" type="video/mp4">
+  <source src="video.mp4" type="video/webm">
+  Your browser does not support the video tag.
+</video>
+
+
+<nav>
+  <h1 id="navTitle">
+    <img src="https://i.postimg.cc/26xCwyCJ/logo-removebg-preview.png" alt="Sri Lanka Logo" id="navLogo" />
+    Sri Lanka 🇱🇰
+  </h1>
+  <div class="nav-items-container">
+    <a href="home.html" class="nav-item active" data-tooltip="Go to Home">
+      <i class="fas fa-home icon"></i>
+      <span>Home</span>
+    </a>
+    <a href="places.html" class="nav-item" data-tooltip="Discover Places">
+      <i class="fa-solid fa-location-dot icon"></i>
+      <span>Places</span>
+    </a>
+    <a href="foods.html" class="nav-item" data-tooltip="Explore Foods">
+      <i class="fa fa-cutlery" style="font-size: 25px; margin-bottom: 4px;"></i>
+      <span>Foods</span>
+    </a>
+
+    <a href="about.html" class="nav-item" data-tooltip="Learn About Us">
+      <i class="fas fa-info-circle icon"></i>
+      <span>About Us</span>
+    </a>
+   
+    <a href="profile.html" class="nav-item" data-tooltip="View Your Profile">
+      <i class="fas fa-user icon"></i>
+      <span>Profile</span>
+    </a>
+     <a href="animals.html" class="nav-item">
+        <i class="fas fa-paw icon"></i>
+        <span>Animals</span>
+      </a>
+    <button id="toggleLangBtn" class="nav-item button-like" data-tooltip="Change Language">
+      <i class="fas fa-language icon"></i>
+      <span>සිංහල / English</span>
+    </button>
+    <button id="toggleThemeBtn" class="nav-item button-like" data-tooltip="Toggle Dark/Light Mode">
+      <i class="fas fa-moon icon"></i>
+      <span>Dark Mode</span>
+    </button>
+    <button id="logoutBtn" class="nav-item button-like" data-tooltip="Logout from Account">
+      <i class="fas fa-sign-out-alt icon"></i>
+      <span>Logout</span>
+    </button>
+    <button onclick="showFeedbackModal()" class="nav-item button-like" data-tooltip="Provide Feedback">
+      <i class="fas fa-comment-dots icon"></i>
+      <span>Feedback</span>
+    </button>
+  </div>
+</nav>
+
+
+<main>
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+
+  <div class="welcome-text" id="welcomeMsg">Welcome to Sri Lanka!</div>
+  <div class="description" id="descText">Explore the beauty, culture, and history of Sri Lanka.</div>
+  <div id="dateTime"></div>
+
+  <section class="discover-section">
+    <h3>Discover Sri Lanka</h3>
+    <div class="discovery-grid">
+      <div class="discovery-card" onclick="location.href='places.html?category=beaches'">
+        <i class="fas fa-umbrella-beach icon"></i>
+        <span>Pristine Beaches</span>
+      </div>
+      <div class="discovery-card" onclick="location.href='places.html?category=heritage'">
+        <i class="fas fa-gopuram icon"></i>
+        <span>Ancient Heritage</span>
+      </div>
+      <div class="discovery-card" onclick="location.href='places.html?category=wildlife'">
+        <i class="fas fa-paw icon"></i>
+        <span>Lush Wildlife</span>
+      </div>
+      <div class="discovery-card" onclick="location.href='places.html?category=hillcountry'">
+        <i class="fas fa-mountain icon"></i>
+        <span>Scenic Hill Country</span>
+      </div>
+      <div class="discovery-card" onclick="location.href='places.html?category=culture'">
+        <i class="fas fa-mask icon"></i>
+        <span>Vibrant Culture</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="sriLankaMap">
+    <h3>Explore Our Island</h3>
+    <img src="https://i.postimg.cc/053GZGN8/mpa.jpg" alt="Map of Sri Lanka">
+    <div class="map-legend">
+        <p>This map highlights key regions and attractions across Sri Lanka. Click on areas to learn more!</p>
+        <p>(Interactive features coming soon)</p>
+    </div>
+  </section>
+
+  <section class="info-section" id="quickFactsSection">
+    <h3>Quick Facts About Sri Lanka</h3>
+    <ul>
+      <li>**Island Nation:** Located in the Indian Ocean, often called the "Pearl of the Indian Ocean."</li>
+      <li>**Ancient History:** Rich history dating back over 2,500 years, with ancient cities like Anuradhapura and Polonnaruwa.</li>
+      <li>**Biodiversity Hotspot:** Home to diverse ecosystems, from rainforests to dry zones, supporting a wide range of flora and fauna.</li>
+      <li>**Tea Capital:** World-renowned for its Ceylon tea, a major export.</li>
+      <li>**Eight UNESCO World Heritage Sites:** Including the Sacred City of Kandy, Sigiriya, and Galle Fort.</li>
+    </ul>
+  </section>
+
+  <section class="info-section" id="culturalInsightSection">
+    <h3>A Glimpse into Sri Lankan Culture</h3>
+    <p>Sri Lanka's culture is a vibrant tapestry woven from centuries of Buddhist, Hindu, Muslim, and Christian influences. Hospitality is central, and visitors are often greeted with warm smiles and genuine kindness. Traditional arts like Kandyan dancing, drumming, and vibrant masks are still practiced. The cuisine is famous for its rich flavors, often incorporating coconut milk, spices, and fresh seafood. Festivals like Esala Perahera and Sinhala and Tamil New Year are celebrated with great fervor, showcasing the island's unique heritage.</p>
+  </section>
+
+  <section class="info-section" id="toponymySection">
+    <h3>Toponymy</h3>
+    <p>The name "Sri Lanka" is derived from Sanskrit, meaning "resplendent island." Historically, it was known by various names such as "Lanka," "Taprobane" (by the ancient Greeks), and "Serendib" (by Arab traders). The current name reflects its natural beauty and rich heritage.</p>
+  </section>
+
+  <section class="info-section" id="historySection">
+    <h3>History</h3>
+    <p>Sri Lanka boasts a recorded history spanning over three millennia. Its strategic location made it a crucial hub on the ancient Silk Road. The island was a prominent center of Buddhist learning and culture from the 3rd century BCE. It was colonized by European powers, including the Portuguese, Dutch, and British, before gaining independence in 1948. This long history has left behind a legacy of magnificent ancient ruins, colonial architecture, and a diverse cultural landscape.</p>
+  </section>
+
+  <section class="info-section" id="governmentSection">
+    <h3>Government and Politics</h3>
+    <p>Sri Lanka is a democratic socialist republic and a unitary state, governed by a semi-presidential system. The President is both the head of state and head of government. The Parliament of Sri Lanka exercises legislative power. The country has a multi-party system, with a history of vibrant political discourse.</p>
+  </section>
+
+  <section class="info-section" id="economySection">
+    <h3>Economy</h3>
+    <p>Sri Lanka's economy is primarily based on agriculture, particularly the production and export of tea, rubber, and coconuts. Tourism is a rapidly growing sector, contributing significantly to the economy. Other important sectors include textiles, apparel, and remittances from overseas workers. The country is also developing its service sector and aims to become a regional hub for trade and logistics.</p>
+  </section>
+
+  <section class="info-section" id="demographicsSection">
+    <h3>Demographics</h3>
+    <p>Sri Lanka is home to a diverse population of over 22 million people. The majority ethnic group is the Sinhalese, followed by Tamils, Moors, and others. Buddhism is the predominant religion, with significant Hindu, Muslim, and Christian minorities. The official languages are Sinhala and Tamil, and English is widely used for official and commercial purposes.</p>
+  </section>
+
+  <section class="info-section" id="humanRightsSection">
+    <h3>Human Rights and Media</h3>
+    <p>Sri Lanka's constitution guarantees fundamental human rights. The country has a robust media landscape, with a mix of state-owned and private media outlets. Efforts are continually made to strengthen democratic institutions and uphold the rights and freedoms of its citizens.</p>
+  </section>
+
+  <div class="btn-group">
+    <button onclick="goToProfile()">Go to Profile</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+</main>
+
+<div id="feedbackModal">
+  <form onsubmit="submitFeedback(event)">
+    <h2>Feedback</h2>
+    <textarea id="feedbackText" placeholder="Your message..." rows="5" style="width:100%;padding:10px;"></textarea><br><br>
+    <button type="button" onclick="closeFeedbackModal()">Close</button>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<footer>
+  &copy; 2025 Sri Lanka Tourism. All rights reserved.
+</footer>
+
+<script>
+  // Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyChZ2uQ8KJ1y_Rw_GavekFVa_xNgHprbF8",
+    authDomain: "srilanka-app-9f35a.firebaseapp.com",
+    projectId: "srilanka-app-9f35a",
+    storageBucket: "srilanka-app-9f35a.appspot.com",
+    messagingSenderId: "1067706065941",
+    appId: "1:1067706065941:web:74792e46a3038639b95a1c"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+
+  const toggleLangBtn = document.getElementById('toggleLangBtn');
+  const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+  const welcomeMsg = document.getElementById('welcomeMsg');
+  const descText = document.getElementById('descText');
+  const dateTime = document.getElementById('dateTime');
+  const loader = document.getElementById('loader');
+  const feedbackModal = document.getElementById('feedbackModal');
+  const quickFactsSection = document.getElementById('quickFactsSection');
+  const culturalInsightSection = document.getElementById('culturalInsightSection');
+  const toponymySection = document.getElementById('toponymySection');
+  const historySection = document.getElementById('historySection');
+  const governmentSection = document.getElementById('governmentSection');
+  const economySection = document.getElementById('economySection');
+  const demographicsSection = document.getElementById('demographicsSection');
+  const humanRightsSection = document.getElementById('humanRightsSection');
+
+  // Show loading spinner
+  loader.style.opacity = '1';
+  loader.style.display = 'flex';
+
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      welcomeMsg.textContent = `Welcome, ${user.displayName || user.email}!`;
+      // Hide loader with fade and bounce effect
+      loader.style.opacity = '0';
+      loader.style.transform = 'translateY(-50px)'; /* Bounce up */
+      setTimeout(() => {
+        loader.style.display = 'none';
+        loader.style.transform = 'translateY(0)'; /* Reset transform for next use */
+      }, 500); // Wait for transition
+    } else {
+      window.location.href = 'login.html';
+    }
+  });
+
+  function logout() {
+    auth.signOut().then(() => {
+        // Show loader before redirect
+        loader.style.opacity = '1';
+        loader.style.display = 'flex';
+        setTimeout(() => {
+            window.location.href = 'login.html';
+        }, 500); // Small delay to allow loader to show
+    });
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', logout);
+
+  function goToProfile() {
+    window.location.href = 'profile.html';
+  }
+
+  let isSinhala = false;
+  const translations = {
+    english: {
+      welcome: "Welcome to Sri Lanka!",
+      description: "Explore the beauty, culture, and history of Sri Lanka.",
+      langBtn: "සිංහල / English",
+      darkMode: "Dark Mode",
+      lightMode: "Light Mode",
+      navHome: "Home",
+      navPlaces: "Places",
+      navFoods: "Foods",
+      navAbout: "About Us",
+      navContact: "Contact",
+      navProfile: "Profile",
+      btnProfile: "Go to Profile",
+      btnLogout: "Logout",
+      tooltipHome: "Go to Home",
+      tooltipPlaces: "Discover Places",
+      tooltipFoods: "Explore Foods",
+      tooltipAbout: "Learn About Us",
+      tooltipContact: "Contact Us",
+      tooltipProfile: "View Your Profile",
+      tooltipLang: "Change Language",
+      tooltipTheme: "Toggle Dark/Light Mode",
+      tooltipLogout: "Logout from Account",
+      tooltipFeedback: "Provide Feedback",
+      feedbackTitle: "Feedback",
+      feedbackPlaceholder: "Your message...",
+      feedbackClose: "Close",
+      feedbackSubmit: "Submit",
+      feedbackAlert: "Thanks for your feedback: ",
+      discoverSectionTitle: "Discover Sri Lanka",
+      discoverBeaches: "Pristine Beaches",
+      discoverHeritage: "Ancient Heritage",
+      discoverWildlife: "Lush Wildlife",
+      discoverHillCountry: "Scenic Hill Country",
+      discoverCulture: "Vibrant Culture",
+      exploreIslandMapTitle: "Explore Our Island",
+      mapLegendText: "This map highlights key regions and attractions across Sri Lanka. Click on areas to learn more! (Interactive features coming soon)",
+      quickFactsTitle: "Quick Facts About Sri Lanka",
+      quickFactsList: [
+        "**Island Nation:** Located in the Indian Ocean, often called the \"Pearl of the Indian Ocean.\"",
+        "**Ancient History:** Rich history dating back over 2,500 years, with ancient cities like Anuradhapura and Polonnaruwa.",
+        "**Biodiversity Hotspot:** Home to diverse ecosystems, from rainforests to dry zones, supporting a wide range of flora and fauna.",
+        "**Tea Capital:** World-renowned for its Ceylon tea, a major export.",
+        "**Eight UNESCO World Heritage Sites:** Including the Sacred City of Kandy, Sigiriya, and Galle Fort."
+      ],
+      culturalInsightTitle: "A Glimpse into Sri Lankan Culture",
+      culturalInsightText: "Sri Lanka's culture is a vibrant tapestry woven from centuries of Buddhist, Hindu, Muslim, and Christian influences. Hospitality is central, and visitors are often greeted with warm smiles and genuine kindness. Traditional arts like Kandyan dancing, drumming, and vibrant masks are still practiced. The cuisine is famous for its rich flavors, often incorporating coconut milk, spices, and fresh seafood. Festivals like Esala Perahera and Sinhala and Tamil New Year are celebrated with great fervor, showcasing the island's unique heritage.",
+      toponymyTitle: "Toponymy",
+      toponymyText: "The name \"Sri Lanka\" is derived from Sanskrit, meaning \"resplendent island.\" Historically, it was known by various names such as \"Lanka,\" \"Taprobane\" (by the ancient Greeks), and \"Serendib\" (by Arab traders). The current name reflects its natural beauty and rich heritage.",
+      historyTitle: "History",
+      historyText: "Sri Lanka boasts a recorded history spanning over three millennia. Its strategic location made it a crucial hub on the ancient Silk Road. The island was a prominent center of Buddhist learning and culture from the 3rd century BCE. It was colonized by European powers, including the Portuguese, Dutch, and British, before gaining independence in 1948. This long history has left behind a legacy of magnificent ancient ruins, colonial architecture, and a diverse cultural landscape.",
+      governmentTitle: "Government and Politics",
+      governmentText: "Sri Lanka is a democratic socialist republic and a unitary state, governed by a semi-presidential system. The President is both the head of state and head of government. The Parliament of Sri Lanka exercises legislative power. The country has a multi-party system, with a history of vibrant political discourse.",
+      economyTitle: "Economy",
+      economyText: "Sri Lanka's economy is primarily based on agriculture, particularly the production and export of tea, rubber, and coconuts. Tourism is a rapidly growing sector, contributing significantly to the economy. Other important sectors include textiles, apparel, and remittances from overseas workers. The country is also developing its service sector and aims to become a regional hub for trade and logistics.",
+      demographicsTitle: "Demographics",
+      demographicsText: "Sri Lanka is home to a diverse population of over 22 million people. The majority ethnic group is the Sinhalese, followed by Tamils, Moors, and others. Buddhism is the predominant religion, with significant Hindu, Muslim, and Christian minorities. The official languages are Sinhala and Tamil, and English is widely used for official and commercial purposes.",
+      humanRightsTitle: "Human Rights and Media",
+      humanRightsText: "Sri Lanka's constitution guarantees fundamental human rights. The country has a robust media landscape, with a mix of state-owned and private media outlets. Efforts are continually made to strengthen democratic institutions and uphold the rights and freedoms of its citizens.",
+    },
+    sinhala: {
+      welcome: "ශ්‍රී ලංකාවට සාදරයෙන් පිළිගනිමු!",
+      description: "ශ්‍රී ලංකාවේ සුන්දරත්වය, සංස්කෘතිය සහ ඉතිහාසය විඳින්න.",
+      langBtn: "English",
+      darkMode: "අඳුරු තේමාව",
+      lightMode: "දිවා තේමාව",
+      navHome: "මුල් පිටුව",
+      navPlaces: "ස්ථාන",
+      navFoods: "ආහාර",
+      navAbout: "අපි ගැන",
+      navContact: "අමතන්න",
+      navProfile: "පැතිකඩ",
+      btnProfile: "පැතිකඩට යන්න",
+      btnLogout: "ඉවත් වන්න",
+      tooltipHome: "මුල් පිටුවට යන්න",
+      tooltipPlaces: "ස්ථාන සොයන්න",
+      tooltipFoods: "ආහාර ගවේෂණය කරන්න",
+      tooltipAbout: "අපි ගැන දැනගන්න",
+      tooltipContact: "අප අමතන්න",
+      tooltipProfile: "ඔබේ පැතිකඩ බලන්න",
+      tooltipLang: "භාෂාව වෙනස් කරන්න",
+      tooltipTheme: "අඳුරු/ආලෝක මාදිලිය මාරු කරන්න",
+      tooltipLogout: "ගිණුමෙන් ඉවත් වන්න",
+      tooltipFeedback: "ප්‍රතිපෝෂණ ලබා දෙන්න",
+      feedbackTitle: "ප්‍රතිපෝෂණ",
+      feedbackPlaceholder: "ඔබේ පණිවිඩය...",
+      feedbackClose: "වසන්න",
+      feedbackSubmit: "ඉදිරිපත් කරන්න",
+      feedbackAlert: "ඔබගේ ප්‍රතිපෝෂණයට ස්තූතියි: ",
+      discoverSectionTitle: "ශ්‍රී ලංකාව සොයා ගන්න",
+      discoverBeaches: "සුන්දර වෙරළ",
+      discoverHeritage: "පුරාණ උරුමය",
+      discoverWildlife: "සශ්‍රීක වනජීවී",
+      discoverHillCountry: "රමණීය කඳුකර ප්‍රදේශය",
+      discoverCulture: "සජීවී සංස්කෘතිය",
+      exploreIslandMapTitle: "අපගේ දිවයින ගවේෂණය කරන්න",
+      mapLegendText: "මෙම සිතියම ශ්‍රී ලංකාව පුරා ප්‍රධාන කලාප සහ ආකර්ෂණීය ස්ථාන ඉස්මතු කරයි. වැඩි විස්තර දැනගැනීමට ප්‍රදේශ මත ක්ලික් කරන්න! (අන්තර්ක්‍රියාකාරී විශේෂාංග ළඟදීම)",
+      quickFactsTitle: "ශ්‍රී ලංකාව පිළිබඳ කෙටි කරුණු",
+      quickFactsList: [
+        "**දිවයින් ජාතිය:** ඉන්දියන් සාගරයේ පිහිටා ඇති අතර, බොහෝ විට \"ඉන්දියන් සාගරයේ මුතු ඇටය\" ලෙස හැඳින්වේ.",
+        "**පුරාණ ඉතිහාසය:** අනුරාධපුරය සහ පොළොන්නරුව වැනි පුරාණ නගර සමඟින් වසර 2,500 කට වඩා පැරණි පොහොසත් ඉතිහාසයක් ඇත.",
+        "**ජෛව විවිධත්ව උණුසුම් කලාපය:** වර්ෂා වනාන්තරවල සිට වියළි කලාප දක්වා විවිධ පරිසර පද්ධතිවලට නිවහන වන අතර, පුළුල් පරාසයක ශාක හා සත්ත්ව විශේෂ සඳහා සහාය වේ.",
+        "**තේ අගනුවර:** එහි ලෝක ප්‍රසිද්ධ සිලෝන් තේ සඳහා ප්‍රසිද්ධ, ප්‍රධාන අපනයනයකි.",
+        "**යුනෙස්කෝ ලෝක උරුම අඩවි අටක්:** ශ්‍රී දළදා මාලිගාව, සීගිරිය සහ ගාලු කොටුව ඇතුළුව."
+      ],
+      culturalInsightTitle: "ශ්‍රී ලංකාවේ සංස්කෘතිය පිළිබඳ දළ විශ්ලේෂණයක්",
+      culturalInsightText: "ශ්‍රී ලංකාවේ සංස්කෘතිය බුදු දහම, හින්දු, මුස්ලිම් සහ ක්‍රිස්තියානි බලපෑම් සියවස් ගණනාවක් පුරා ගෙතී ඇති විචිත්‍රවත් එකකි. ආගන්තුක සත්කාරය ප්‍රධාන වන අතර, අමුත්තන්ට බොහෝ විට උණුසුම් සිනහවකින් සහ අව්‍යාජ කරුණාවෙන් ආචාර කරනු ලැබේ. උඩරට නැටුම්, බෙර වාදනය සහ විචිත්‍රවත් වෙස් මුහුණු වැනි සාම්ප්‍රදායික කලා තවමත් පුරුදු කරනු ලැබේ. ආහාර පොල් කිරි, කුළුබඩු සහ නැවුම් මුහුදු ආහාර භාවිතා කරමින් එහි පොහොසත් රසයන් සඳහා ප්‍රසිද්ධය. ඇසල පෙරහැර සහ සිංහල හා දෙමළ අලුත් අවුරුද්ද වැනි උත්සව මහත් උත්කර්ෂවත් අන්දමින් සමරනු ලබන අතර, දිවයිනේ අද්විතීය උරුමය ප්‍රදර්ශනය කරයි.",
+      toponymyTitle: "නාමකරණය",
+      toponymyText: "\"ශ්‍රී ලංකා\" යන නම \"විචිත්‍රවත් දිවයින\" යන තේරුම ඇති සංස්කෘත භාෂාවෙන් ව්‍යුත්පන්න වී ඇත. ඓතිහාසිකව, එය \"ලංකා,\" \"ටැප්‍රොබේන්\" (පුරාණ ග්‍රීකයන් විසින්) සහ \"සෙරන්ඩිබ්\" (අරාබි වෙළෙන්දන් විසින්) වැනි විවිධ නම් වලින් හැඳින්විණි. වත්මන් නම එහි ස්වභාවික සුන්දරත්වය සහ පොහොසත් උරුමය පිළිබිඹු කරයි.",
+      historyTitle: "ඉතිහාසය",
+      historyText: "ශ්‍රී ලංකාවට සහශ්‍ර තුනකට අධික කාලයක් පුරා පැතිරී ඇති වාර්තාගත ඉතිහාසයක් ඇත. එහි උපායමාර්ගික පිහිටීම නිසා එය පුරාණ සේද මාවතේ වැදගත් කේන්ද්‍රස්ථානයක් විය. ක්‍රි.පූ. 3 වැනි සියවසේ සිට දිවයින බෞද්ධ ඉගෙනීමේ සහ සංස්කෘතියේ ප්‍රමුඛ මධ්‍යස්ථානයක් විය. 1948 දී නිදහස ලැබීමට පෙර එය පෘතුගීසි, ලන්දේසි සහ බ්‍රිතාන්‍යයන් ඇතුළු යුරෝපීය බලවතුන් විසින් යටත් විජිතයක් ලෙස පාලනය කරන ලදී. මෙම දීර්ඝ ඉතිහාසය විශිෂ්ට පුරාණ නටබුන්, යටත් විජිත ගෘහ නිර්මාණ ශිල්පය සහ විවිධ සංස්කෘතික භූ දර්ශනයක උරුමයක් ඉතිරි කර ඇත.",
+      governmentTitle: "ආණ්ඩුව සහ දේශපාලනය",
+      governmentText: "ශ්‍රී ලංකාව ප්‍රජාතන්ත්‍රවාදී සමාජවාදී ජනරජයක් සහ ඒකීය රාජ්‍යයක් වන අතර, අර්ධ-ජනාධිපති ක්‍රමයක් මගින් පාලනය වේ. ජනාධිපතිවරයා රාජ්‍ය නායකයා මෙන්ම රජයේ ප්‍රධානියා ද වේ. ශ්‍රී ලංකා පාර්ලිමේන්තුව ව්‍යවස්ථාදායක බලය ක්‍රියාත්මක කරයි. රට තුළ බහු-පක්ෂ ක්‍රමයක් ඇති අතර, සජීවී දේශපාලන සාකච්ඡා ඉතිහාසයක් ඇත.",
+      economyTitle: "ආර්ථිකය",
+      economyText: "ශ්‍රී ලංකාවේ ආර්ථිකය ප්‍රධාන වශයෙන් කෘෂිකර්මාන්තය මත පදනම් වී ඇති අතර, විශේෂයෙන්ම තේ, රබර් සහ පොල් නිෂ්පාදනය සහ අපනයනය සිදු කෙරේ. සංචාරක ව්‍යාපාරය වේගයෙන් වර්ධනය වන අංශයක් වන අතර, ආර්ථිකයට සැලකිය යුතු දායකත්වයක් සපයයි. අනෙකුත් වැදගත් අංශ අතර රෙදිපිළි, ඇඟලුම් සහ විදේශගත සේවකයන්ගෙන් ලැබෙන ප්‍රේෂණ ඇතුළත් වේ. රට සිය සේවා අංශය ද සංවර්ධනය කරමින් සිටින අතර වෙළඳාම සහ සැපයුම් සඳහා කලාපීය මධ්‍යස්ථානයක් වීමට අපේක්ෂා කරයි.",
+      demographicsTitle: "ජනගහන විද්‍යාව",
+      demographicsText: "ශ්‍රී ලංකාව මිලියන 22 කට අධික විවිධ ජනගහනයකට නිවහනකි. බහුතර ජනවාර්ගික කණ්ඩායම සිංහල වන අතර, දෙමළ, මුවර්වරුන් සහ අනෙකුත් අය ද සිටිති. බුදුදහම ප්‍රමුඛ ආගම වන අතර, සැලකිය යුතු හින්දු, මුස්ලිම් සහ ක්‍රිස්තියානි සුළු ජාතීන් ද සිටිති. නිල භාෂා සිංහල සහ දෙමළ වන අතර, ඉංග්‍රීසි නිල සහ වාණිජ කටයුතු සඳහා බහුලව භාවිතා වේ.",
+      humanRightsTitle: "මානව හිමිකම් සහ මාධ්‍ය",
+      humanRightsText: "ශ්‍රී ලංකා ආණ්ඩුක්‍රම ව්‍යවස්ථාව මූලික මානව හිමිකම් සහතික කරයි. රට තුළ රාජ්‍ය සහ පෞද්ගලික මාධ්‍ය ආයතන මිශ්‍ර වූ ශක්තිමත් මාධ්‍ය ක්ෂේත්‍රයක් ඇත. ප්‍රජාතන්ත්‍රවාදී ආයතන ශක්තිමත් කිරීමට සහ පුරවැසියන්ගේ අයිතිවාසිකම් සහ නිදහස තහවුරු කිරීමට අඛණ්ඩව උත්සාහයන් දරනු ලැබේ.",
+    }
+  };
+
+  function updateContent() {
+    const lang = isSinhala ? 'sinhala' : 'english';
+    welcomeMsg.textContent = translations[lang].welcome;
+
+    // For typewriter effect, reset and re-apply
+    descText.style.width = '0';
+    descText.style.animation = 'none';
+    setTimeout(() => {
+        descText.textContent = translations[lang].description;
+        // Re-apply animation based on screen size
+        if (window.matchMedia("(max-width: 480px)").matches) {
+          descText.style.animation = 'fadeIn 1.5s ease-out forwards';
+        } else {
+          descText.style.animation = 'typing 3.5s steps(40, end), blink-caret .75s step-end infinite';
+        }
+        descText.style.animationDelay = '1.5s'; /* Keep the delay */
+        descText.style.animationFillMode = 'forwards';
+    }, 10); // Small delay to allow CSS reset
+
+
+    toggleLangBtn.querySelector('span').textContent = translations[lang].langBtn;
+    document.querySelector('.btn-group button:nth-child(1)').textContent = translations[lang].btnProfile;
+    document.querySelector('.btn-group button:nth-child(2)').textContent = translations[lang].btnLogout;
+
+    // Update theme button text
+    toggleThemeBtn.querySelector('span').textContent = document.body.classList.contains("dark-mode")
+      ? translations[lang].darkMode
+      : translations[lang].lightMode;
+
+    // Update navigation item texts and tooltips
+    document.querySelectorAll('.nav-items-container .nav-item').forEach(item => {
+        // Exclude buttons as their text is handled separately
+        if (item.tagName === 'A' || item.id === 'toggleLangBtn' || item.id === 'toggleThemeBtn' || item.id === 'logoutBtn' || item.getAttribute('onclick') === 'showFeedbackModal()') {
+            const linkTextSpan = item.querySelector('span');
+            // Use dataset to store original English text for lookup in translations
+            const originalEnglishText = item.dataset.originalEnglish || linkTextSpan.textContent;
+            item.dataset.originalEnglish = originalEnglishText; // Store it
+
+            let navTextKey;
+            let tooltipKey;
+
+            // Determine keys based on original English text
+            switch(originalEnglishText) {
+                case 'Home': navTextKey = 'navHome'; tooltipKey = 'tooltipHome'; break;
+                case 'Places': navTextKey = 'navPlaces'; tooltipKey = 'tooltipPlaces'; break;
+                case 'Foods': navTextKey = 'navFoods'; tooltipKey = 'tooltipFoods'; break;
+                case 'About Us': navTextKey = 'navAbout'; tooltipKey = 'tooltipAbout'; break;
+                case 'Contact': navTextKey = 'navContact'; tooltipKey = 'tooltipContact'; break;
+                case 'Profile': navTextKey = 'navProfile'; tooltipKey = 'tooltipProfile'; break;
+                case 'සිංහල / English': navTextKey = 'langBtn'; tooltipKey = 'tooltipLang'; break;
+                case 'Dark Mode': // This is tricky as "Dark Mode" changes to "Light Mode"
+                case 'Light Mode':
+                    navTextKey = document.body.classList.contains("dark-mode") ? 'darkMode' : 'lightMode';
+                    tooltipKey = 'tooltipTheme';
+                    break;
+                case 'Logout': navTextKey = 'btnLogout'; tooltipKey = 'tooltipLogout'; break;
+                case 'Feedback': navTextKey = 'Feedback'; tooltipKey = 'tooltipFeedback'; break;
+                default: navTextKey = null; tooltipKey = null;
+            }
+
+            if (navTextKey && translations[lang][navTextKey]) {
+                linkTextSpan.textContent = translations[lang][navTextKey];
+            }
+            if (tooltipKey && translations[lang][tooltipKey]) {
+                item.setAttribute('data-tooltip', translations[lang][tooltipKey]);
+            }
+        }
+    });
+
+    // Update feedback modal content
+    feedbackModal.querySelector('h2').textContent = translations[lang].feedbackTitle;
+    feedbackModal.querySelector('#feedbackText').placeholder = translations[lang].feedbackPlaceholder;
+    feedbackModal.querySelector('button[onclick="closeFeedbackModal()"]').textContent = translations[lang].feedbackClose;
+    feedbackModal.querySelector('button[type="submit"]').textContent = translations[lang].feedbackSubmit;
+
+    // Update Discover Sri Lanka section
+    document.querySelector('.discover-section h3').textContent = translations[lang].discoverSectionTitle;
+    document.querySelector('.discovery-card:nth-child(1) span').textContent = translations[lang].discoverBeaches;
+    document.querySelector('.discovery-card:nth-child(2) span').textContent = translations[lang].discoverHeritage;
+    document.querySelector('.discovery-card:nth-child(3) span').textContent = translations[lang].discoverWildlife;
+    document.querySelector('.discovery-card:nth-child(4) span').textContent = translations[lang].discoverHillCountry;
+    document.querySelector('.discovery-card:nth-child(5) span').textContent = translations[lang].discoverCulture;
+
+    // Update Sri Lanka Map section
+    document.querySelector('#sriLankaMap h3').textContent = translations[lang].exploreIslandMapTitle;
+    document.querySelector('#sriLankaMap .map-legend p:nth-child(1)').textContent = translations[lang].mapLegendText.split('(Interactive features coming soon)')[0].trim();
+    document.querySelector('#sriLankaMap .map-legend p:nth-child(2)').textContent = '(Interactive features coming soon)';
+
+
+    // Update Quick Facts section
+    quickFactsSection.querySelector('h3').textContent = translations[lang].quickFactsTitle;
+    const quickFactsUl = quickFactsSection.querySelector('ul');
+    quickFactsUl.innerHTML = ''; // Clear existing list items
+    translations[lang].quickFactsList.forEach(fact => {
+      const li = document.createElement('li');
+      li.innerHTML = fact; // Use innerHTML to render bold text
+      quickFactsUl.appendChild(li);
+    });
+
+    // Update Cultural Insight section
+    culturalInsightSection.querySelector('h3').textContent = translations[lang].culturalInsightTitle;
+    culturalInsightSection.querySelector('p').textContent = translations[lang].culturalInsightText;
+
+    // Update new sections
+    toponymySection.querySelector('h3').textContent = translations[lang].toponymyTitle;
+    toponymySection.querySelector('p').textContent = translations[lang].toponymyText;
+
+    historySection.querySelector('h3').textContent = translations[lang].historyTitle;
+    historySection.querySelector('p').textContent = translations[lang].historyText;
+
+    governmentSection.querySelector('h3').textContent = translations[lang].governmentTitle;
+    governmentSection.querySelector('p').textContent = translations[lang].governmentText;
+
+    economySection.querySelector('h3').textContent = translations[lang].economyTitle;
+    economySection.querySelector('p').textContent = translations[lang].economyText;
+
+    demographicsSection.querySelector('h3').textContent = translations[lang].demographicsTitle;
+    demographicsSection.querySelector('p').textContent = translations[lang].demographicsText;
+
+    humanRightsSection.querySelector('h3').textContent = translations[lang].humanRightsTitle;
+    humanRightsSection.querySelector('p').textContent = translations[lang].humanRightsText;
+  }
+
+
+  toggleLangBtn.addEventListener('click', () => {
+    isSinhala = !isSinhala;
+    updateContent();
+  });
+
+  toggleThemeBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark-mode");
+    updateContent(); // Update text immediately after theme change
+  });
+
+  // Highlight active nav item based on current page
+  document.addEventListener('DOMContentLoaded', () => {
+    const currentPath = window.location.pathname.split('/').pop();
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+      // Check if it's a link (<a> tag) and not a button
+      if (item.tagName === 'A' && item.getAttribute('href') === currentPath) {
+        item.classList.add('active');
+      } else if (item.tagName === 'A') { // Only remove if it's a link
+        item.classList.remove('active');
+      }
+    });
+    updateContent(); // Initial content load
+    updateTime(); // Initial call to display time
+  });
+
+  // Listener for screen size changes to adjust description animation
+  window.addEventListener('resize', () => {
+    updateContent(); // Re-evaluate description animation on resize
+  });
+   
+   function updateTime() {
+  const now = new Date();
+  const formatted = now.toLocaleString('en-LK', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+
+  // Add flip animation
+  dateTime.classList.remove("flip");
+  void dateTime.offsetWidth; // Trick to restart animation
+  dateTime.classList.add("flip");
+
+  dateTime.textContent = formatted;
+}
+setInterval(updateTime, 1000);
+
+  function showFeedbackModal() {
+    feedbackModal.classList.add('show');
+    feedbackModal.classList.remove('hide'); /* Ensure hide animation is removed */
+  }
+
+  function closeFeedbackModal() {
+    feedbackModal.classList.add('hide'); /* Add hide animation class */
+    feedbackModal.classList.remove('show');
+    setTimeout(() => {
+        // Reset display after animation for accessibility/proper state
+        // In this case, since opacity/visibility is handled by CSS, no need to set display: none;
+        // but if there were other elements relying on display, it might be necessary.
+        // For now, relies purely on CSS transitions.
+    }, 300); // Match hide animation duration
+  }
+
+  function submitFeedback(event) {
+    event.preventDefault();
+    const feedback = document.getElementById('feedbackText').value;
+    const lang = isSinhala ? 'sinhala' : 'english';
+    alert(translations[lang].feedbackAlert + feedback);
+    closeFeedbackModal();
+  }
+
+  if ((location.protocol === 'https:' || location.hostname === 'localhost') && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      console.log('Service Worker Registered');
+    }).catch(err => {
+      console.warn('Service Worker registration failed:', err);
+    });
+  }
+</script>
+</body>
+</html>

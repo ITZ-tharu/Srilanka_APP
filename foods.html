@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Foods - Sri Lanka App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(10,10,10,0.6), rgba(10,10,10,0.6)),
+        url("https://i.postimg.cc/Fs7FcN2G/bg.jpg") no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.8s ease, background-image 0.8s ease; /* Increased transition for background */
+      animation: backgroundPulse 15s infinite alternate; /* Background overlay pulse */
+    }
+
+    /* Top Navigation Bar Styles */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border-radius: 0 0 20px 20px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    nav h1 {
+      display: flex;
+      align-items: center;
+      font-size: 1.7rem;
+      font-weight: 700;
+      gap: 10px;
+      color: #222;
+      margin: 0;
+    }
+    #navLogo {
+      height: 100px;
+      width: auto;
+    }
+
+    .nav-items-container {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #555;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      min-width: 60px;
+      position: relative; /* For tooltip */
+      cursor: pointer; /* Indicate clickable */
+    }
+
+    .nav-item .icon {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+      color: #777;
+      transition: color 0.3s ease;
+    }
+
+    .nav-item span {
+      transition: color 0.3s ease;
+    }
+
+    /* Active state for navigation item */
+    .nav-item.active {
+      background-color: #e6f0ff;
+      color: #3f51b5;
+    }
+
+    .nav-item.active .icon {
+      color: #3f51b5;
+    }
+
+    .nav-item.active span {
+        color: #3f51b5;
+        font-weight: 600;
+    }
+
+    /* Optional: Hover effect for non-active items */
+    .nav-item:not(.active):hover {
+        background-color: #f5f5f5;
+        color: #333;
+        transform: translateY(-3px) scale(1.05); /* Subtle lift and pop on hover */
+    }
+    .nav-item:not(.active):hover .icon {
+        color: #333;
+        animation: iconBounce 0.6s ease; /* Icon bounce on hover */
+    }
+    .nav-item:not(.active):hover span {
+        color: #333; /* Text color change on hover */
+    }
+
+    /* Tooltip for navigation items */
+    .nav-item::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 0.7rem;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 1000; /* Ensure tooltip is above other elements */
+    }
+
+    .nav-item:hover::after {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Styles for general buttons in the nav (lang, theme, logout) */
+    .nav-item.button-like {
+        display: flex;
+        flex-direction: row;
+        gap: 5px;
+        background: transparent;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 30px;
+        color: #555;
+        font-weight: 500;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        cursor: pointer; /* Indicate clickable */
+    }
+    .nav-item.button-like:hover {
+        background: #f5f5f5;
+        color: #333;
+        transform: translateY(-3px) scale(1.05);
+    }
+    .nav-item.button-like .icon {
+        font-size: 1.2rem;
+        margin-bottom: 0;
+    }
+    .nav-item.button-like:hover .icon {
+      animation: iconBounce 0.6s ease; /* Icon bounce on hover for buttons */
+    }
+    .nav-item.button-like:hover span {
+      color: #333;
+    }
+
+    main {
+      flex: 1;
+      max-width: 900px;
+      margin: 3rem auto 2rem;
+      padding: 0 1rem;
+      animation: fadeInUp 1s ease forwards;
+    }
+    @keyframes fadeInUp {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    @keyframes scaleClick {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+
+    h2 {
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    #searchInput {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 2rem auto;
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+    }
+
+    .foods-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .food-card {
+      background: rgba(255,255,255,0.15);
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+    .food-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(255,204,112,0.7);
+    }
+    .food-image {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+    .food-content {
+      padding: 1rem 1.2rem;
+    }
+    .food-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin-bottom: 0.3rem;
+    }
+    .food-desc {
+      font-size: 0.95rem;
+      line-height: 1.3;
+      color: #f0f0f0cc;
+      margin-bottom: 0.6rem;
+    }
+    .food-details {
+      font-size: 0.85rem;
+      color: #ddd;
+      font-style: italic;
+    }
+
+    /* Welcome Message */
+    .welcome-message {
+      text-align: center;
+      color: #ffcc70;
+      font-size: 1.2rem;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      animation: fadeIn 1s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Back to Top Button */
+    #backToTopBtn {
+      display: none; /* Hidden by default */
+      position: fixed; /* Fixed position */
+      bottom: 20px; /* Place the button at the bottom of the page */
+      right: 30px; /* Place the button 30px from the right */
+      z-index: 99; /* Make sure it does not overlap */
+      font-size: 24px; /* Increase font size */
+      border: none; /* Remove borders */
+      outline: none; /* Remove outline */
+      background-color: #ffcc70; /* Set a background color */
+      color: #222; /* Text color */
+      cursor: pointer; /* Add a mouse pointer on hover */
+      padding: 15px 18px; /* Some padding */
+      border-radius: 50%; /* Rounded corners */
+      opacity: 0.8; /* Initial transparency */
+      transition: opacity 0.3s ease, background-color 0.3s ease, transform 0.3s ease; /* Smooth transitions */
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    #backToTopBtn:hover {
+      opacity: 1; /* Full opacity on hover */
+      background-color: #ffb347; /* Darker background on hover */
+      transform: translateY(-5px) scale(1.05); /* Slightly move up and scale on hover */
+    }
+
+
+    /* Dark Mode */
+    body.dark-mode {
+      background:
+        linear-gradient(rgba(15,32,39,0.7), rgba(32,58,67,0.7)), /* Darker overlay for dark mode */
+        url("https://i.postimg.cc/Fs7FcN2G/bg.jpg") no-repeat center center fixed; /* Keep same background image */
+      background-size: cover;
+      color: #ddd;
+    }
+    body.dark-mode nav {
+      background: rgba(0, 0, 0, 0.8);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+    body.dark-mode nav h1 {
+        color: #fff;
+    }
+    body.dark-mode .nav-item .icon {
+        color: #bbb;
+    }
+    body.dark-mode .nav-item span {
+        color: #ccc;
+    }
+    body.dark-mode .nav-item.active {
+        background-color: #555;
+    }
+    body.dark-mode .nav-item.active .icon {
+        color: #ffcc70;
+    }
+    body.dark-mode .nav-item.active span {
+        color: #ffcc70;
+    }
+    body.dark-mode .nav-item:not(.active):hover {
+        background-color: #444;
+        color: #eee;
+    }
+    body.dark-mode .nav-item:not(.active):hover .icon {
+        color: #eee;
+    }
+    body.dark-mode .nav-item.button-like {
+        color: #ccc;
+    }
+    body.dark-mode .nav-item.button-like:hover {
+        background: #444;
+        color: #eee;
+    }
+    body.dark-mode .nav-item::after {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #222;
+    }
+    body.dark-mode .food-card {
+        background: rgba(255,255,255,0.05);
+        box-shadow: 0 8px 32px rgba(255,255,255,0.1);
+    }
+    body.dark-mode .food-card:hover {
+        box-shadow: 0 15px 40px rgba(255,204,112,0.9);
+    }
+    body.dark-mode #backToTopBtn {
+      background-color: #ffcc70;
+      color: #222;
+    }
+    body.dark-mode #backToTopBtn:hover {
+      background-color: #ffb347;
+    }
+
+    #loader {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, transform 0.5s ease; /* Add transform for bounce */
+    }
+    .spinner {
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #ffcc70;
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+
+    /* Keyframe Animations from home.html */
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes backgroundPulse {
+        0% { background-color: rgba(10,10,10,0.6); }
+        50% { background-color: rgba(20,20,20,0.7); }
+        100% { background-color: rgba(10,10,10,0.6); }
+    }
+    @keyframes iconBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav {
+        flex-direction: column;
+        padding: 10px 15px;
+        gap: 10px;
+        border-radius: 0;
+      }
+      .nav-items-container {
+        width: 100%;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .nav-item {
+        padding: 6px 8px;
+        font-size: 0.75rem;
+        min-width: unset;
+      }
+      .nav-item .icon {
+        font-size: 1.3rem;
+        margin-bottom: 2px;
+      }
+      .nav-item.button-like {
+        padding: 6px 8px;
+        font-size: 0.75rem;
+      }
+      .nav-item.button-like .icon {
+        font-size: 1rem;
+      }
+      main {
+        padding: 2rem 1rem;
+        margin: 2rem auto;
+      }
+      .foods-grid {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 15px;
+      }
+      .food-card {
+        padding: 15px 10px;
+      }
+    }
+    @media (max-width: 480px) {
+      .nav-items-container {
+        justify-content: center;
+      }
+      .foods-grid {
+        grid-template-columns: 1fr; /* Stack cards vertically on very small screens */
+        gap: 10px;
+      }
+      #backToTopBtn {
+        font-size: 20px;
+        padding: 12px 15px;
+        right: 20px;
+        bottom: 15px;
+      }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+<div id="loader"><div class="spinner"></div></div>
+
+<nav>
+  <h1 id="navTitle">
+    <img src="https://i.postimg.cc/26xCwyCJ/logo-removebg-preview.png" alt="Sri Lanka Logo" id="navLogo" />
+    Sri Lanka 🇱🇰
+  </h1>
+  <div class="nav-items-container">
+    <a href="home.html" class="nav-item" id="navHome" data-tooltip="Go to Home" data-initial-tooltip="Go to Home">
+      <i class="fas fa-home icon"></i>
+      <span>Home</span>
+    </a>
+    <a href="places.html" class="nav-item" id="navPlaces" data-tooltip="Discover Places" data-initial-tooltip="Discover Places">
+      <i class="fa-solid fa-location-dot icon"></i>
+      <span>Places</span>
+    </a>
+    <a href="foods.html" class="nav-item active" id="navFoods" data-tooltip="Explore Foods" data-initial-tooltip="Explore Foods">
+      <i class="fa fa-cutlery" style="font-size: 25px; margin-bottom: 4px;"></i>
+      <span>Foods</span>
+    </a>
+    <a href="about.html" class="nav-item" id="navAbout" data-tooltip="Learn About Us" data-initial-tooltip="Learn About Us">
+      <i class="fas fa-info-circle icon"></i>
+      <span>About Us</span>
+    </a>
+   
+    <a href="profile.html" class="nav-item" id="navProfile" data-tooltip="View Your Profile" data-initial-tooltip="View Your Profile">
+      <i class="fas fa-user icon"></i>
+      <span>Profile</span>
+    </a>
+     <a href="animals.html" class="nav-item">
+        <i class="fas fa-paw icon"></i>
+        <span>Animals</span>
+      </a>
+    <button id="toggleLangBtn" class="nav-item button-like" data-tooltip="Change Language" data-initial-tooltip="Change Language">
+      <i class="fas fa-language icon"></i>
+      <span>සිංහල / English</span>
+    </button>
+    <button id="toggleThemeBtn" class="nav-item button-like" data-tooltip="Toggle Dark/Light Mode" data-initial-tooltip="Toggle Dark/Light Mode">
+      <i class="fas fa-moon icon"></i>
+      <span>Dark Mode</span>
+    </button>
+    <button id="logoutBtn" class="nav-item button-like" data-tooltip="Logout from Account" data-initial-tooltip="Logout from Account">
+      <i class="fas fa-sign-out-alt icon"></i>
+      <span>Logout</span>
+    </button>
+  </div>
+</nav>
+
+<div id="welcomeMessage" class="welcome-message"></div>
+<main>
+  <h2 id="pageTitle">Delicious Sri Lankan Foods</h2>
+  <input type="text" id="searchInput" placeholder="Search foods..." />
+  <div class="foods-grid" id="foodsGrid">
+  </div>
+</main>
+<button onclick="topFunction()" id="backToTopBtn" title="Go to top">⬆️</button>
+<script>
+  // Firebase config (use your own config here)
+  const firebaseConfig = {
+    apiKey: "AIzaSyChZ2uQ8KJ1y_Rw_GavekFVa_xNgHprbF8",
+    authDomain: "srilanka-app-9f35a.firebaseapp.com",
+    projectId: "srilanka-app-9f35a",
+    storageBucket: "srilanka-app-9f35a.appspot.com",
+    messagingSenderId: "1067706065941",
+    appId: "1:1067706065941:web:74792e46a3038639b95a1c"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+
+  const navTitle = document.getElementById('navTitle');
+  const pageTitle = document.getElementById('pageTitle');
+  const navHome = document.getElementById('navHome');
+  const navPlaces = document.getElementById('navPlaces');
+  const navFoods = document.getElementById('navFoods');
+  const navAbout = document.getElementById('navAbout');
+  const navContact = document.getElementById('navContact');
+  const navProfile = document.getElementById('navProfile');
+  const toggleLangBtn = document.getElementById('toggleLangBtn');
+  const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const foodsGrid = document.getElementById('foodsGrid');
+  const searchInput = document.getElementById('searchInput');
+  const welcomeMessage = document.getElementById('welcomeMessage');
+  const backToTopBtn = document.getElementById('backToTopBtn');
+  const loader = document.getElementById('loader');
+
+  let isSinhala = false;
+  let currentUserEmail = '';
+
+  // Simulate loading
+  window.addEventListener('load', () => {
+    loader.style.opacity = '0';
+    loader.style.transform = 'scale(1.2)'; /* Add a slight bounce out */
+    setTimeout(() => {
+      loader.style.display = 'none';
+    }, 500); // Match opacity transition
+  });
+
+  // Food data
+  const foods = [
+    { titleEn: "Rice and Curry", titleSi: "බත් සහ ව්‍යංජන", descEn: "The staple food of Sri Lanka, consisting of rice served with a variety of curries (vegetable, meat, or fish).", descSi: "ශ්‍රී ලංකාවේ ප්‍රධාන ආහාරය වන අතර, විවිධ ව්‍යංජන (එළවළු, මස් හෝ මාළු) සමඟ බත් පිරිනමනු ලැබේ.", image: "https://i.postimg.cc/rmWkRCnf/rice1.jpg" },
+    { titleEn: "Kottu Roti", titleSi: "කොත්තු රොටි", descEn: "A popular street food made from chopped Godamba Roti, vegetables, eggs, and/or meat, mixed on a hot griddle.", descSi: "ගොඩම්බ රොටි, එළවළු, බිත්තර, සහ/හෝ මස්, උණුසුම් තැටියක මිශ්‍ර කර සාදන ජනප්‍රිය වීදි ආහාරයකි.", image: "https://i.postimg.cc/X7sTJzNV/kottu.jpg" },
+    { titleEn: "Hoppers (Appa)", titleSi: "ආප්ප", descEn: "Bowl-shaped pancakes made from fermented rice flour and coconut milk, often served with an egg in the middle.", descSi: "පැසවන ලද හාල් පිටි සහ පොල් කිරි වලින් සාදන ලද බඳුන් හැඩැති පෑන්කේක්, බොහෝ විට මැද බිත්තරයක් සමඟ පිරිනමනු ලැබේ.", image: "https://i.postimg.cc/ZYcQ7Mdr/hopper.jpg" },
+    { titleEn: "String Hoppers (Indi Appa)", titleSi: "ඉඳි ආප්ප", descEn: "Steamed rice flour noodles pressed into circular mats, usually served with curry and sambol.", descSi: "වාෂ්පයෙන් තැම්බූ හාල් පිටි නූඩ්ල්ස් රවුම් මැට් බවට පත් කර ඇති අතර, සාමාන්‍යයෙන් ව්‍යංජන සහ සම්බෝල සමඟ පිරිනමනු ලැබේ.", image: "https://i.postimg.cc/gktTdL4j/String-Hoppers.jpg" },
+    { titleEn: "Lamprais", titleSi: "ලම්ප්‍රයිස්", descEn: "A Dutch Burgher dish, rice cooked in stock, served with curries, cutlets, and sambol, all wrapped and baked in a banana leaf.", descSi: "ලන්දේසි බර්ගර් ආහාරයක් වන අතර, සුප් හොද්දෙන් පිසූ බත්, ව්‍යංජන, කට්ලට්, සහ සම්බෝල සමඟ කෙසෙල් කොළයක ඔතා පුලුස්සනු ලැබේ.", image: "https://i.postimg.cc/d0rH8HFZ/Lamprais.jpg" },
+    { titleEn: "Pol Sambol", titleSi: "පොල් සම්බෝල", descEn: "A fresh coconut relish made with grated coconut, chili, lime juice, and red onion.", descSi: "ගාන ලද පොල්, මිරිස්, දෙහි යුෂ, සහ රතු ලූනු වලින් සාදන ලද නැවුම් පොල් සම්බෝලයකි.", image: "https://i.postimg.cc/vTH0wGV5/polsambol.jpg" },
+    { titleEn: "Watalappan", titleSi: "වටලප්පන්", descEn: "A rich, steamed coconut custard pudding made with coconut milk, jaggery, eggs, and spices.", descSi: "පොල් කිරි, හකුරු, බිත්තර, සහ කුළුබඩු වලින් සාදන ලද රසවත්, වාෂ්පයෙන් තැම්බූ පොල් කස්ටඩ් පුඩිමකි.", image: "https://i.postimg.cc/fTPB1nT0/Watalappan.jpg" },
+    { titleEn: "Fish Ambul Thiyal", titleSi: "මාළු අඹුල් තියල්", descEn: "A sour fish curry, a specialty of Southern Sri Lanka, made with goraka (Garcinia cambogia) for its distinct tangy flavor.", descSi: "දකුණු ශ්‍රී ලංකාවේ විශේෂිත ඇඹුල් මාළු ව්‍යංජනයක් වන අතර, එහි විශේෂිත ඇඹුල් රසය සඳහා ගොරකා (ගර්සීනියා කැම්බෝජියා) සමඟ සාදනු ලැබේ.", image: "https://i.postimg.cc/tg3k1sdh/Fish-Ambul-Thiyal.jpg" },
+    { titleEn: "Parippu (Dhal Curry)", titleSi: "පරිප්පු", descEn: "A creamy and flavorful lentil curry, a staple in Sri Lankan cuisine, made with red lentils and coconut milk.", descSi: "ක්‍රීම් සහිත රසවත් පරිප්පු ව්‍යංජනයක් වන අතර, රතු පරිප්පු සහ පොල් කිරි වලින් සාදන ලද ශ්‍රී ලංකා ආහාරවල ප්‍රධාන ආහාරයකි.", image: "https://i.postimg.cc/SNYW2XkJ/dhal.jpg" },
+    { titleEn: "Gotu Kola Sambol", titleSi: "ගොටුකොළ සම්බෝල", descEn: "A fresh salad made from chopped Gotu Kola (centella asiatica) leaves, coconut, and lime.", descSi: "කපාගත් ගොටුකොළ කොළ, පොල්, සහ දෙහි වලින් සාදන ලද නැවුම් සලාදයකි.", image: "https://i.postimg.cc/RZcKdj3m/gotukola.jpg" }
+  ];
+
+  function renderFoods(filter = '') {
+    foodsGrid.innerHTML = '';
+    const filteredFoods = foods.filter(food =>
+      food.titleEn.toLowerCase().includes(filter.toLowerCase()) ||
+      food.titleSi.toLowerCase().includes(filter.toLowerCase()) ||
+      food.descEn.toLowerCase().includes(filter.toLowerCase()) ||
+      food.descSi.toLowerCase().includes(filter.toLowerCase())
+    );
+
+    filteredFoods.forEach(food => {
+      const foodCard = document.createElement('div');
+      foodCard.classList.add('food-card');
+      foodCard.innerHTML = `
+        <img src="${food.image}" alt="${isSinhala ? food.titleSi : food.titleEn}" class="food-image">
+        <div class="food-content">
+          <h3 class="food-title">${isSinhala ? food.titleSi : food.titleEn}</h3>
+          <p class="food-desc">${isSinhala ? food.descSi : food.descEn}</p>
+        </div>
+      `;
+      foodsGrid.appendChild(foodCard);
+    });
+  }
+
+  // Initial render when the page loads
+  document.addEventListener('DOMContentLoaded', () => {
+    renderFoods(); // Call without a filter to show all foods initially
+  });
+
+  // Search functionality
+  searchInput.addEventListener('keyup', () => {
+    renderFoods(searchInput.value);
+  });
+
+  // Language toggle functionality
+  const translations = {
+    english: {
+      navTitle: "Sri Lanka 🇱🇰",
+      pageTitle: "Delicious Sri Lankan Foods",
+      navHome: "Home",
+      navPlaces: "Places",
+      navFoods: "Foods",
+      navAbout: "About Us",
+      navContact: "Contact",
+      navProfile: "Profile",
+      toggleLangBtn: "සිංහල / English",
+      toggleThemeBtn: "🌙 Dark Mode",
+      logoutBtn: "🔓 Logout",
+      searchInputPlaceholder: "Search foods...",
+      welcomeMessage: (email) => email ? `Welcome, ${email}!` : 'Welcome to Foods!',
+    },
+    sinhala: {
+      navTitle: "ශ්‍රී ලංකා 🇱🇰",
+      pageTitle: "රසවත් ශ්‍රී ලාංකික ආහාර",
+      navHome: "මුල් පිටුව",
+      navPlaces: "ස්ථාන",
+      navFoods: "ආහාර",
+      navAbout: "අප ගැන",
+      navContact: "අමතන්න",
+      navProfile: "පැතිකඩ",
+      toggleLangBtn: "සිංහල / English",
+      toggleThemeBtn: "🌞 දිවා තේමාව",
+      logoutBtn: "🔓 පිටවීම",
+      searchInputPlaceholder: "ආහාර සොයන්න...",
+      welcomeMessage: (email) => email ? `ආයුබෝවන්, ${email}!` : 'ආහාර වෙත සාදරයෙන් පිළිගනිමු!',
+    }
+  };
+
+  function updateWelcomeMessage() {
+    if (auth.currentUser) {
+      currentUserEmail = auth.currentUser.email;
+    } else {
+      currentUserEmail = ''; // Clear if logged out
+    }
+    welcomeMessage.textContent = isSinhala ? translations.sinhala.welcomeMessage(currentUserEmail) : translations.english.welcomeMessage(currentUserEmail);
+  }
+
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      updateWelcomeMessage();
+    } else {
+      updateWelcomeMessage(); // Update even if no user to show generic message
+    }
+  });
+
+  toggleLangBtn.addEventListener('click', () => {
+    isSinhala = !isSinhala;
+    navTitle.textContent = isSinhala ? translations.sinhala.navTitle : translations.english.navTitle;
+    pageTitle.textContent = isSinhala ? translations.sinhala.pageTitle : translations.english.pageTitle;
+
+    // Update nav items' text and tooltips
+    navHome.innerHTML = `<i class="fas fa-home icon"></i> <span>${isSinhala ? translations.sinhala.navHome : translations.english.navHome}</span>`;
+    navPlaces.innerHTML = `<i class="fa-solid fa-location-dot icon"></i> <span>${isSinhala ? translations.sinhala.navPlaces : translations.english.navPlaces}</span>`;
+    navFoods.innerHTML = `<i class="fa fa-cutlery" style="font-size: 25px; margin-bottom: 4px;"></i> <span>${isSinhala ? translations.sinhala.navFoods : translations.english.navFoods}</span>`;
+    navAbout.innerHTML = `<i class="fas fa-info-circle icon"></i> <span>${isSinhala ? translations.sinhala.navAbout : translations.english.navAbout}</span>`;
+    navContact.innerHTML = `<i class="fas fa-envelope icon"></i> <span>${isSinhala ? translations.sinhala.navContact : translations.english.navContact}</span>`;
+    navProfile.innerHTML = `<i class="fas fa-user icon"></i> <span>${isSinhala ? translations.sinhala.navProfile : translations.english.navProfile}</span>`;
+
+    toggleLangBtn.querySelector('span').textContent = translations.english.toggleLangBtn; // This button's text is always "Sinhala / English"
+    toggleThemeBtn.querySelector('span').textContent = document.body.classList.contains('dark-mode') ? (isSinhala ? 'අඳුරු තේමාව' : 'Dark Mode') : (isSinhala ? 'දිවා තේමාව' : 'Light Mode');
+    logoutBtn.querySelector('span').textContent = isSinhala ? translations.sinhala.logoutBtn.replace('🔓 ', '') : translations.english.logoutBtn.replace('🔓 ', '');
+    searchInput.placeholder = isSinhala ? translations.sinhala.searchInputPlaceholder : translations.english.searchInputPlaceholder;
+
+    // Update data-tooltip attributes for all nav items
+    document.querySelectorAll('.nav-item').forEach(item => {
+        const initialTooltip = item.getAttribute('data-initial-tooltip');
+        if (isSinhala) {
+            // Map English tooltip to Sinhala equivalent if available
+            if (initialTooltip === 'Go to Home') item.setAttribute('data-tooltip', 'මුල් පිටුවට යන්න');
+            else if (initialTooltip === 'Discover Places') item.setAttribute('data-tooltip', 'ස්ථාන සොයා බලන්න');
+            else if (initialTooltip === 'Explore Foods') item.setAttribute('data-tooltip', 'ආහාර ගවේෂණය කරන්න');
+            else if (initialTooltip === 'Learn About Us') item.setAttribute('data-tooltip', 'අප ගැන ඉගෙන ගන්න');
+            else if (initialTooltip === 'Contact Us') item.setAttribute('data-tooltip', 'අප අමතන්න');
+            else if (initialTooltip === 'View Your Profile') item.setAttribute('data-tooltip', 'ඔබේ පැතිකඩ බලන්න');
+            else if (initialTooltip === 'Change Language') item.setAttribute('data-tooltip', 'භාෂාව වෙනස් කරන්න');
+            else if (initialTooltip === 'Toggle Dark/Light Mode') item.setAttribute('data-tooltip', 'අඳුරු/ආලෝක මාදිලිය මාරු කරන්න');
+            else if (initialTooltip === 'Logout from Account') item.setAttribute('data-tooltip', 'ගිණුමෙන් පිටවෙන්න');
+        } else {
+            item.setAttribute('data-tooltip', initialTooltip);
+        }
+    });
+
+    updateWelcomeMessage(); // Update welcome message on language toggle
+    renderFoods(searchInput.value); // Re-render foods to update titles/descriptions and reapply current search filter
+  });
+
+  // Dark / Light mode toggle
+  toggleThemeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    if (document.body.classList.contains('dark-mode')) {
+      toggleThemeBtn.querySelector('span').textContent = isSinhala ? 'අඳුරු තේමාව' : 'Dark Mode';
+    } else {
+      toggleThemeBtn.querySelector('span').textContent = isSinhala ? 'දිවා තේමාව' : 'Light Mode';
+    }
+  });
+
+  // Logout
+  logoutBtn.addEventListener('click', () => {
+    auth.signOut().then(() => {
+      window.location.href = 'login.html';
+    });
+  });
+
+  // When the user scrolls down 200px from the top of the document, show the button
+  window.onscroll = function() {scrollFunction()};
+
+  function scrollFunction() {
+    if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+      backToTopBtn.style.display = "block";
+    } else {
+      backToTopBtn.style.display = "none";
+    }
+  }
+
+  // When the user clicks on the button, scroll to the top of the document
+  function topFunction() {
+    document.body.scrollTop = 0; // For Safari
+    document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+  }
+</script>
+</body>
+</html>

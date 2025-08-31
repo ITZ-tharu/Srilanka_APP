@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Lanka Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: url(https://i.postimg.cc/jqprHh8p/lobg.jpg) center/cover no-repeat fixed;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 0;
+    }
+    .card {
+      z-index: 1;
+      background: rgba(255,255,255,0.1);
+      padding: 2rem;
+      border-radius: 20px;
+      width: 370px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.7s ease;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.9);}
+      to {opacity: 1; transform: scale(1);}
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    button {
+      background: #2575fc;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #154abf;
+    }
+    .social-login button {
+      background: rgba(255,255,255,0.2);
+      margin-top: 5px;
+    }
+    .toggle, .message {
+      text-align: center;
+      font-size: 14px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    .lang-toggle {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+    }
+    .extra-fields {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #000;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="lang-toggle" onclick="toggleLang()">සිංහල</div>
+  <div class="card">
+    <h2 id="form-title">Login</h2>
+    <div class="message" id="message"></div>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Password" />
+    
+    <div class="extra-fields" id="extra-fields">
+      <input type="text" id="fullname" placeholder="Full Name" />
+      <input type="text" id="country" placeholder="Country" />
+      <input type="number" id="age" placeholder="Age" />
+      <input type="tel" id="phone" placeholder="Phone" />
+    </div>
+
+    <button onclick="handleAuth()" id="submit-btn">Login</button>
+    <div class="toggle" onclick="toggleMode()" id="toggle-link">Don't have an account? Register</div>
+    <div class="toggle" onclick="forgotPassword()">Forgot password?</div>
+    <hr>
+    <div class="social-login">
+      <button onclick="googleLogin()">Login with Google</button>
+      <button onclick="facebookLogin()">Login with Facebook</button>
+    </div>
+  </div>
+  <div class="toast" id="toast">Message</div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyChZ2uQ8KJ1y_Rw_GavekFVa_xNgHprbF8",
+      authDomain: "srilanka-app-9f35a.firebaseapp.com",
+      projectId: "srilanka-app-9f35a",
+      storageBucket: "srilanka-app-9f35a.appspot.com",
+      messagingSenderId: "1067706065941",
+      appId: "1:1067706065941:web:74792e46a3038639b95a1c"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let isLogin = true;
+    const msg = document.getElementById('message');
+    const extra = document.getElementById('extra-fields');
+    const toast = document.getElementById('toast');
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.style.display = 'block';
+      setTimeout(() => toast.style.display = 'none', 3000);
+    }
+
+    function toggleMode() {
+      isLogin = !isLogin;
+      document.getElementById('form-title').textContent = isLogin ? 'Login' : 'Register';
+      document.getElementById('submit-btn').textContent = isLogin ? 'Login' : 'Register';
+      document.getElementById('toggle-link').textContent = isLogin ? "Don't have an account? Register" : "Already have an account? Login";
+      extra.style.display = isLogin ? 'none' : 'block';
+      msg.textContent = '';
+    }
+
+    function handleAuth() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      if (isLogin) {
+        auth.signInWithEmailAndPassword(email, password)
+          .then(() => location.href = 'home.html')
+          .catch(err => showToast(err.message));
+      } else {
+        const fullname = document.getElementById('fullname').value;
+        const country = document.getElementById('country').value;
+        const age = document.getElementById('age').value;
+        const phone = document.getElementById('phone').value;
+
+        if (!fullname || !country || !age || !phone) {
+          return showToast('⚠️ Please fill all fields');
+        }
+
+        auth.createUserWithEmailAndPassword(email, password)
+          .then(cred => {
+            return db.collection('users').doc(cred.user.uid).set({
+              email, fullname, country, age, phone, createdAt: new Date()
+            });
+          })
+          .then(() => location.href = 'home.html')
+          .catch(err => showToast(err.message));
+      }
+    }
+
+    function forgotPassword() {
+      const email = document.getElementById('email').value;
+      if (!email) return showToast('Enter email to reset');
+      auth.sendPasswordResetEmail(email)
+        .then(() => showToast('📧 Reset email sent!'))
+        .catch(err => showToast(err.message));
+    }
+
+    function googleLogin() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider)
+        .then(() => location.href = 'home.html')
+        .catch(err => showToast(err.message));
+    }
+
+    function facebookLogin() {
+      const provider = new firebase.auth.FacebookAuthProvider();
+      auth.signInWithPopup(provider)
+        .then(() => location.href = 'home.html')
+        .catch(err => showToast(err.message));
+    }
+
+    let langSinhala = false;
+    function toggleLang() {
+      langSinhala = !langSinhala;
+      const t = (en, si) => langSinhala ? si : en;
+      document.querySelector('.lang-toggle').textContent = t('සිංහල', 'English');
+      document.getElementById('form-title').textContent = t('Login', 'ඇතුල් වන්න');
+      document.getElementById('email').placeholder = t('Email', 'ඊමේල්');
+      document.getElementById('password').placeholder = t('Password', 'මුරපදය');
+      document.getElementById('fullname').placeholder = t('Full Name', 'සම්පූර්ණ නම');
+      document.getElementById('country').placeholder = t('Country', 'රට');
+      document.getElementById('age').placeholder = t('Age', 'වයස');
+      document.getElementById('phone').placeholder = t('Phone', 'දුරකථන');
+      document.getElementById('submit-btn').textContent = t(isLogin ? 'Login' : 'Register', isLogin ? 'ඇතුල් වන්න' : 'ලියාපදිංචි වන්න');
+      document.getElementById('toggle-link').textContent = t(
+        isLogin ? "Don't have an account? Register" : "Already have an account? Login",
+        isLogin ? 'ගිණුමක් නැද්ද? ලියාපදිංචි වන්න' : 'දැනටමත් ගිණුමක් තිබේද? ඇතුල් වන්න'
+      );
+    }
+  </script>
+</body>
+</html>

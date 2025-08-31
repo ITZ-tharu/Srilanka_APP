@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Animals - Sri Lanka App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* General Styles - Copied from home.html */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(10,10,10,0.6), rgba(10,10,10,0.6)),
+        url("https://i.postimg.cc/Fs7FcN2G/bg.jpg") no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.8s ease, background-image 0.8s ease; /* Increased transition for background */
+      animation: backgroundPulse 15s infinite alternate; /* Background overlay pulse */
+    }
+
+    /* Dark Mode */
+    body.dark-mode {
+      background-color: rgba(15,32,39,0.7);
+      color: #ddd;
+    }
+    body.dark-mode #video-background {
+      filter: brightness(0.4);
+    }
+    body.dark-mode nav {
+      background: rgba(0, 0, 0, 0.8);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+    body.dark-mode nav h1 {
+      color: #fff;
+    }
+    body.dark-mode .nav-item .icon {
+      color: #bbb;
+    }
+    body.dark-mode .nav-item span {
+      color: #ccc;
+    }
+    body.dark-mode .nav-item.active {
+      background-color: #555;
+    }
+    body.dark-mode .nav-item.active .icon {
+      color: #ffcc70;
+    }
+    body.dark-mode .nav-item.active span {
+      color: #ffcc70;
+    }
+    body.dark-mode .nav-item:not(.active):hover {
+      background-color: #444;
+      color: #eee;
+    }
+    body.dark-mode .nav-item:not(.active):hover .icon {
+      color: #eee;
+    }
+    body.dark-mode .nav-item.button-like {
+      color: #ccc;
+    }
+    body.dark-mode .nav-item.button-like:hover {
+      background: #444;
+      color: #eee;
+    }
+    body.dark-mode .nav-item::after {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #222;
+    }
+    body.dark-mode main {
+      background: rgba(0, 0, 0, 0.6); /* Slightly darker for better contrast */
+    }
+    body.dark-mode .animal-card {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+    body.dark-mode .animal-card:hover {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.5);
+    }
+    body.dark-mode .animal-card .animal-name {
+      color: #ffc;
+    }
+    body.dark-mode .animal-card .animal-description {
+      color: #ccc;
+    }
+    body.dark-mode .section-title {
+        color: #ffc;
+    }
+    body.dark-mode .section-description {
+        color: #ddd;
+    }
+
+    /* Video Background Styles */
+    #video-background {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      min-width: 100%;
+      min-height: 100%;
+      width: auto;
+      height: auto;
+      z-index: -100;
+      background-size: cover;
+      overflow: hidden;
+      object-fit: cover;
+      filter: brightness(0.7);
+      transition: filter 0.8s ease;
+    }
+
+    /* Top Navigation Bar Styles */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border-radius: 0 0 20px 20px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+    nav h1 {
+      display: flex;
+      align-items: center;
+      font-size: 1.7rem;
+      font-weight: 700;
+      gap: 10px;
+      color: #222;
+      margin: 0;
+    }
+    #navLogo {
+      height: 100px;
+      width: auto;
+    }
+    .nav-items-container {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #555;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      min-width: 60px;
+      position: relative;
+      cursor: pointer;
+    }
+    .nav-item .icon {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+      color: #777;
+      transition: color 0.3s ease;
+    }
+    .nav-item span {
+      transition: color 0.3s ease;
+    }
+    .nav-item.active {
+      background-color: #e6f0ff;
+      color: #3f51b5;
+    }
+    .nav-item.active .icon {
+      color: #3f51b5;
+    }
+    .nav-item.active span {
+        color: #3f51b5;
+        font-weight: 600;
+    }
+    .nav-item:not(.active):hover {
+        background-color: #f5f5f5;
+        color: #333;
+        transform: translateY(-3px) scale(1.05);
+    }
+    .nav-item:not(.active):hover .icon {
+        color: #333;
+        animation: iconBounce 0.6s ease;
+    }
+    .nav-item:not(.active):hover span {
+        color: #333;
+    }
+    .nav-item::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 0.7rem;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 1000;
+    }
+    .nav-item:hover::after {
+        opacity: 1;
+        visibility: visible;
+    }
+    .nav-item.button-like {
+        display: flex;
+        flex-direction: row;
+        gap: 5px;
+        background: transparent;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 30px;
+        color: #555;
+        font-weight: 500;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .nav-item.button-like:hover {
+        background: #f5f5f5;
+        color: #333;
+        transform: translateY(-3px) scale(1.05);
+    }
+    .nav-item.button-like .icon {
+        font-size: 1.2rem;
+        margin-bottom: 0;
+    }
+    .nav-item.button-like:hover .icon {
+      animation: iconBounce 0.6s ease;
+    }
+    .nav-item.button-like:hover span {
+      color: #333;
+    }
+  
+     .animal-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  transition: transform 0.3s ease;
+ }
+  .animal-card:hover .animal-img {
+  transform: scale(1.05);
+  }
+
+
+    /* Main Content Container */
+    main {
+      flex: 1;
+      padding: 3rem 2rem;
+      max-width: 1000px;
+      margin: 4rem auto 2rem;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      animation: fadeInUp 1s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Floating background elements */
+    .floating-element {
+        position: absolute;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 15s infinite ease-in-out alternate;
+        z-index: -1;
+    }
+    .floating-element:nth-child(1) { top: 10%; left: 5%; width: 50px; height: 50px; animation-delay: 0s; }
+    .floating-element:nth-child(2) { top: 80%; left: 20%; width: 80px; height: 80px; animation-delay: 2.5s; }
+    .floating-element:nth-child(3) { top: 30%; right: 10%; width: 60px; height: 60px; animation-delay: 5s; }
+    .floating-element:nth-child(4) { bottom: 5%; right: 15%; width: 70px; height: 70px; animation-delay: 7.5s; }
+
+    /* New styles for Animals Page */
+    .section-title {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 15px;
+        text-shadow: 0 0 25px rgba(255,204,112,0.8);
+        animation: pulse 3s infinite alternate;
+    }
+    .section-description {
+        font-size: 1.3rem;
+        margin-bottom: 2.5rem;
+        color: #ffebc4;
+        animation: fadeIn 1s ease-out forwards;
+        animation-delay: 0.5s;
+        opacity: 0;
+    }
+
+    .animal-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        margin-top: 20px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .animal-card {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 20px;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        text-align: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0;
+        animation: scaleUp 0.6s ease-out forwards;
+    }
+    .animal-card:nth-child(1) { animation-delay: 1s; }
+    .animal-card:nth-child(2) { animation-delay: 1.2s; }
+    .animal-card:nth-child(3) { animation-delay: 1.4s; }
+    .animal-card:nth-child(4) { animation-delay: 1.6s; }
+    .animal-card:nth-child(5) { animation-delay: 1.8s; }
+    .animal-card:nth-child(6) { animation-delay: 2s; }
+    .animal-card:nth-child(7) { animation-delay: 2.2s; }
+    .animal-card:nth-child(8) { animation-delay: 2.4s; }
+    .animal-card:nth-child(9) { animation-delay: 2.6s; }
+
+    .animal-card:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-5px) scale(1.03);
+        box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+    }
+    .animal-card:active {
+        transform: translateY(2px) scale(0.98);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        animation: cardPress 0.2s ease-out;
+    }
+
+    .animal-icon {
+        font-size: 4rem;
+        color: #ffdeb3;
+        margin-bottom: 10px;
+        transition: color 0.3s ease;
+    }
+
+    /* New hover animation for icons */
+    .animal-card:hover .animal-icon {
+        color: #fff;
+        animation: iconBounce 0.6s ease;
+    }
+
+    .animal-name {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #ffebc4;
+        margin-bottom: 5px;
+    }
+    .animal-card:hover .animal-name {
+        color: #fff;
+    }
+
+    .animal-description {
+        font-size: 0.9rem;
+        color: #eee;
+        line-height: 1.4;
+    }
+
+    /* Modal for custom alerts (replaces alert() function) */
+    .custom-alert {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 10000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+    .custom-alert-content {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      color: #000;
+      text-align: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      animation: modalBounceIn 0.5s forwards;
+    }
+    .custom-alert-content h4 {
+      margin-top: 0;
+    }
+    .custom-alert-content button {
+      background: #ffcc70;
+      color: #222;
+      border: none;
+      padding: 10px 20px;
+      font-weight: 600;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s ease;
+    }
+    .custom-alert-content button:hover {
+      background: #ffdea0;
+      transform: translateY(-2px);
+    }
+
+    /* Other shared styles and keyframes from home.html */
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+      background: rgba(0,0,0,0.4);
+      animation: fadeInUp 1s ease-out;
+      animation-delay: 10s;
+      opacity: 0;
+      animation-fill-mode: forwards;
+    }
+
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .spinner {
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #ffcc70;
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      animation: spin 1s linear infinite;
+    }
+
+    /* Animations */
+    @keyframes backgroundPulse {
+      0% { background-color: rgba(10, 10, 10, 0.6); }
+      100% { background-color: rgba(15, 15, 15, 0.8); }
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-25px) rotate(15deg) scale(1.05); }
+      100% { transform: translateY(0px) rotate(0deg) scale(1); }
+    }
+    @keyframes pulse {
+      0% { text-shadow: 0 0 25px #ffcc70; }
+      100% { text-shadow: 0 0 50px #fff; }
+    }
+    @keyframes scaleUp {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes cardPress {
+      from { transform: scale(1); }
+      to { transform: scale(0.98); }
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes modalBounceIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes iconBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @media (max-width: 768px) {
+      nav { flex-direction: column; text-align: center; }
+      .nav-items-container { justify-content: center; }
+      nav h1 { margin-bottom: 10px; }
+      main { padding: 2rem 1rem; margin: 3rem auto 1rem; }
+      .section-title { font-size: 2rem; }
+      .section-description { font-size: 1rem; }
+      .animal-grid { grid-template-columns: 1fr; }
+      .animal-card { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Video Background -->
+  <video autoplay muted loop id="video-background">
+    <!-- Replace with a video URL relevant to animals if you have one -->
+    <source src="https://assets.mixkit.co/videos/preview/mixkit-wildlife-in-the-sri-lankan-countryside-34983-large.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- Top Navigation Bar -->
+  <nav>
+  <h1 id="navTitle">
+    <img src="https://i.postimg.cc/26xCwyCJ/logo-removebg-preview.png" alt="Sri Lanka Logo" id="navLogo" />
+    Sri Lanka 🇱🇰
+  </h1>
+  <div class="nav-items-container">
+    <a href="home.html" class="nav-item active" data-tooltip="Go to Home">
+      <i class="fas fa-home icon"></i>
+      <span>Home</span>
+    </a>
+    <a href="places.html" class="nav-item" data-tooltip="Discover Places">
+      <i class="fa-solid fa-location-dot icon"></i>
+      <span>Places</span>
+    </a>
+    <a href="foods.html" class="nav-item" data-tooltip="Explore Foods">
+      <i class="fa fa-cutlery" style="font-size: 25px; margin-bottom: 4px;"></i>
+      <span>Foods</span>
+    </a>
+
+    <a href="about.html" class="nav-item" data-tooltip="Learn About Us">
+      <i class="fas fa-info-circle icon"></i>
+      <span>About Us</span>
+    </a>
+   
+    <a href="profile.html" class="nav-item" data-tooltip="View Your Profile">
+      <i class="fas fa-user icon"></i>
+      <span>Profile</span>
+    </a>
+    <a href="animals.html" class="nav-item">
+        <i class="fas fa-paw icon"></i>
+        <span>Animals</span>
+      </a>
+    <button id="toggleLangBtn" class="nav-item button-like" data-tooltip="Change Language">
+      <i class="fas fa-language icon"></i>
+      <span>සිංහල / English</span>
+    </button>
+    <button id="toggleThemeBtn" class="nav-item button-like" data-tooltip="Toggle Dark/Light Mode">
+      <i class="fas fa-moon icon"></i>
+      <span>Dark Mode</span>
+    </button>
+    <button id="logoutBtn" class="nav-item button-like" data-tooltip="Logout from Account">
+      <i class="fas fa-sign-out-alt icon"></i>
+      <span>Logout</span>
+    </button>
+    <button onclick="showFeedbackModal()" class="nav-item button-like" data-tooltip="Provide Feedback">
+      <i class="fas fa-comment-dots icon"></i>
+      <span>Feedback</span>
+    </button>
+  </div>
+</nav>
+
+
+  <!-- Main Content Section -->
+  <main>
+    <!-- Floating background elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+
+    <h2 class="section-title">Sri Lanka's Wildlife</h2>
+    <p class="section-description">
+      Discover the incredible biodiversity and iconic animals that call this island nation home. From majestic elephants to elusive leopards, Sri Lanka is a paradise for wildlife lovers.
+    </p>
+
+    <!-- Animal Cards Grid -->
+    <div class="animal-grid">
+  <div class="animal-card">
+    <img src="https://i.postimg.cc/jd2nwByP/Asian-Elephant.jpg" 
+         alt="Asian Elephant" class="animal-img" />
+    <h3 class="animal-name">Asian Elephant</h3>
+    <p class="animal-description">
+      The Asian elephant is Sri Lanka’s most iconic land mammal, with populations spread across dry and wet zones. 
+      They are intelligent, social animals living in herds led by matriarchs. Elephants play a vital role in 
+      maintaining forest ecosystems by dispersing seeds. Sadly, they are endangered due to habitat loss and 
+      human-elephant conflict, making their protection critical for biodiversity.
+    </p>
+  </div>
+
+  <div class="animal-card">
+    <img src="https://i.postimg.cc/WzCNJYPw/Sri-Lankan-Leopard.jpg" 
+         alt="Sri Lankan Leopard" class="animal-img" />
+    <h3 class="animal-name">Sri Lankan Leopard</h3>
+    <p class="animal-description">
+      The Sri Lankan leopard is a unique subspecies found only on the island. 
+      Unlike leopards elsewhere, they are the top predator here, as there are no lions or tigers. 
+      They thrive in habitats from dry forests to highlands, and Yala National Park is considered the best place 
+      in the world to spot them. Their population is declining due to poaching and deforestation.
+    </p>
+  </div>
+
+  <div class="animal-card">
+    <img src="https://i.postimg.cc/pLDWpBcK/slsloth-bear.jpg" 
+         alt="Sri Lankan Sloth Bear" class="animal-img" />
+    <h3 class="animal-name">Sri Lankan Sloth Bear</h3>
+    <p class="animal-description">
+      A shaggy-coated, insect-eating bear, the Sri Lankan sloth bear is nocturnal and mostly solitary. 
+      They feed on termites, ants, fruits, and honey. With strong claws, they dig into termite mounds 
+      and tree trunks. They are rare and shy, making sightings in Wilpattu or Yala National Parks quite special. 
+      Classified as vulnerable, their survival depends on forest conservation.
+    </p>
+  </div>
+
+  <div class="animal-card">
+    <img src="https://i.postimg.cc/SsKk1bSG/blue-whale.jpg" 
+         alt="Blue Whale" class="animal-img" />
+    <h3 class="animal-name">Blue Whale</h3>
+    <p class="animal-description">
+      The blue whale, the largest animal to have ever lived on Earth, reaches up to 30 meters in length. 
+      Sri Lanka is one of the world’s best whale-watching destinations, particularly Mirissa and Trincomalee. 
+      These gentle giants feed on tiny krill despite their size and migrate through the Indian Ocean. 
+      Protecting them from ship strikes and ocean pollution is a global conservation priority.
+    </p>
+  </div>
+
+  <div class="animal-card">
+    <img src="https://i.postimg.cc/HncHH07c/toque-macaque07.jpg" 
+         alt="Toque Macaque" class="animal-img" />
+    <h3 class="animal-name">Toque Macaque</h3>
+    <p class="animal-description">
+      The toque macaque is an endemic primate of Sri Lanka, instantly recognizable by the whorl of hair on its head. 
+      These monkeys live in troops and are highly social, often seen around temples and towns. 
+      They are excellent climbers and opportunistic feeders, eating fruits, insects, and sometimes even human food. 
+      They are considered sacred in some regions but face threats from habitat destruction.
+    </p>
+  </div>
+
+  <div class="animal-card">
+    <img src="https://i.postimg.cc/bNnD9kFw/Mugger-Crocodile.jpg" 
+         alt="Mugger Crocodile" class="animal-img" />
+    <h3 class="animal-name">Mugger Crocodile</h3>
+    <p class="animal-description">
+      The mugger crocodile is one of Sri Lanka’s two native crocodile species, inhabiting rivers, tanks, and marshes. 
+      It can grow up to 4 meters long and is an ambush predator feeding on fish, birds, and mammals. 
+      Despite their fearsome appearance, they play a vital role in wetland ecosystems. 
+      They are often seen basking along riverbanks in national parks like Bundala.
+    </p>
+  </div>
+
+  <div class="animal-card">
+    <img src="https://i.postimg.cc/hjwv9tLm/green-sea-turtle.jpg" 
+         alt="Green Sea Turtle" class="animal-img" />
+    <h3 class="animal-name">Green Sea Turtle</h3>
+    <p class="animal-description">
+      The green sea turtle is one of five turtle species nesting on Sri Lanka’s beaches, especially Kosgoda and Rekawa. 
+      They are herbivorous as adults, feeding mainly on seagrass, and help maintain marine ecosystems. 
+      Females return to the very beach where they were born to lay eggs. Turtle hatcheries across the island 
+      protect eggs from poaching and release baby turtles into the ocean.
+    </p>
+  </div>
+
+  <div class="animal-card">
+    <img src="https://i.postimg.cc/HsM3KSLG/King-cobra.avif" 
+         alt="King Cobra" class="animal-img" />
+    <h3 class="animal-name">King Cobra</h3>
+    <p class="animal-description">
+      The king cobra, the world’s longest venomous snake, can reach over 5 meters in length. 
+      Found in Sri Lanka’s forests, it preys mainly on other snakes. 
+      Despite its fearsome reputation, it is shy and avoids humans when possible. 
+      Its iconic hood display is used for defense. Due to habitat loss and persecution, it is considered vulnerable.
+    </p>
+  </div>
+
+  <div class="animal-card">
+    <img src="https://i.postimg.cc/T2LcLkgy/peacock.jpg" 
+         alt="Peacock" class="animal-img" />
+    <h3 class="animal-name">Peacock</h3>
+    <p class="animal-description">
+      The Indian peafowl, Sri Lanka’s national bird, is admired for its iridescent blue feathers and stunning courtship display. 
+      Males spread their extravagant tails to attract females. 
+      Peacocks are common in dry zones and rural areas, often seen in the early morning or evening. 
+      In Hindu and Buddhist traditions, they symbolize beauty, grace, and protection.
+    </p>
+  </div>
+</div>
+
+  </main>
+
+  <!-- Custom Alert/Modal - replaces alert() -->
+  <div id="customAlert" class="custom-alert">
+    <div class="custom-alert-content">
+      <h4 id="alertTitle">Feedback Submitted</h4>
+      <p id="alertMessage"></p>
+      <button onclick="closeCustomAlert()">OK</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2024 Sri Lanka App. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="spinner"></div>
+  </div>
+
+<script>
+  // Get all elements with id or class that will be used in the script
+  const body = document.body;
+  const langButton = document.getElementById('langButton');
+  const langText = document.getElementById('langText');
+  const themeButton = document.getElementById('themeButton');
+  const customAlert = document.getElementById('customAlert');
+  const alertMessage = document.getElementById('alertMessage');
+  const loader = document.getElementById('loader');
+
+  // Translations for the custom alert
+  const translations = {
+      english: {
+          feedbackAlert: 'Thank you for your feedback: '
+      },
+      sinhala: {
+          feedbackAlert: 'ඔබගේ ප්‍රතිචාරය සඳහා ස්තූතියි: '
+      }
+  };
+
+  let isSinhala = false; // Initial language state
+
+  // Function to show the custom alert modal
+  function showCustomAlert(message) {
+      alertMessage.textContent = message;
+      customAlert.style.display = 'flex';
+  }
+
+  // Function to close the custom alert modal
+  function closeCustomAlert() {
+      customAlert.style.display = 'none';
+  }
+
+  // Function to toggle language (remains the same)
+  function toggleLanguage() {
+      isSinhala = !isSinhala;
+      langText.textContent = isSinhala ? 'English' : 'Sinhala';
+  }
+
+  // Function to toggle dark mode (remains the same)
+  function toggleTheme() {
+      body.classList.toggle('dark-mode');
+  }
+
+  // Event Listeners (remains the same)
+  document.addEventListener('DOMContentLoaded', () => {
+    // Hide loader once the page is fully loaded
+    window.addEventListener('load', () => {
+        loader.style.opacity = '0';
+        setTimeout(() => {
+            loader.style.display = 'none';
+        }, 500); // Wait for the transition to finish
+    });
+
+    langButton.addEventListener('click', toggleLanguage);
+    themeButton.addEventListener('click', toggleTheme);
+
+    // This is a placeholder for the feedback button
+    // The home page had a button that would open a modal,
+    // which in turn had a submit button.
+    // I am assuming the user will add this functionality to animals.html if needed.
+    // The key is that the alert() is replaced.
+    // If you add a form, use this logic:
+    /*
+    document.getElementById('feedbackForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const feedback = document.getElementById('feedbackText').value;
+        const lang = isSinhala ? 'sinhala' : 'english';
+        showCustomAlert(translations[lang].feedbackAlert + feedback);
+    });
+    */
+  });
+</script>
+
+</body>
+</html>

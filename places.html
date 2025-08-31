@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Places - Sri Lanka App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(10,10,10,0.6), rgba(10,10,10,0.6)),
+        url("https://i.postimg.cc/Fs7FcN2G/bg.jpg") no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.8s ease, background-image 0.8s ease; /* Increased transition for background */
+      animation: backgroundPulse 15s infinite alternate; /* Background overlay pulse */
+    }
+
+    /* Top Navigation Bar Styles */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border-radius: 0 0 20px 20px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    nav h1 {
+      display: flex;
+      align-items: center;
+      font-size: 1.7rem;
+      font-weight: 700;
+      gap: 10px;
+      color: #222;
+      margin: 0;
+    }
+    #navLogo {
+      height: 100px;
+      width: auto;
+    }
+
+    .nav-items-container {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #555;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      min-width: 60px;
+      position: relative; /* For tooltip */
+      cursor: pointer; /* Indicate clickable */
+    }
+
+    .nav-item .icon {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+      color: #777;
+      transition: color 0.3s ease;
+    }
+
+    .nav-item span {
+      transition: color 0.3s ease;
+    }
+
+    /* Active state for navigation item */
+    .nav-item.active {
+      background-color: #e6f0ff;
+      color: #3f51b5;
+    }
+
+    .nav-item.active .icon {
+      color: #3f51b5;
+    }
+
+    .nav-item.active span {
+        color: #3f51b5;
+        font-weight: 600;
+    }
+
+    /* Optional: Hover effect for non-active items */
+    .nav-item:not(.active):hover {
+        background-color: #f5f5f5;
+        color: #333;
+        transform: translateY(-3px) scale(1.05); /* Subtle lift and pop on hover */
+    }
+    .nav-item:not(.active):hover .icon {
+        color: #333;
+        animation: iconBounce 0.6s ease; /* Icon bounce on hover */
+    }
+    .nav-item:not(.active):hover span {
+        color: #333; /* Text color change on hover */
+    }
+
+    /* Tooltip for navigation items */
+    .nav-item::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 0.7rem;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 1000; /* Ensure tooltip is above other elements */
+    }
+
+    .nav-item:hover::after {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Styles for general buttons in the nav (lang, theme, logout) */
+    .nav-item.button-like {
+        display: flex;
+        flex-direction: row;
+        gap: 5px;
+        background: transparent;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 30px;
+        color: #555;
+        font-weight: 500;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        cursor: pointer; /* Indicate clickable */
+    }
+    .nav-item.button-like:hover {
+        background: #f5f5f5;
+        color: #333;
+        transform: translateY(-3px) scale(1.05);
+    }
+    .nav-item.button-like .icon {
+        font-size: 1.2rem;
+        margin-bottom: 0;
+    }
+    .nav-item.button-like:hover .icon {
+      animation: iconBounce 0.6s ease; /* Icon bounce on hover for buttons */
+    }
+    .nav-item.button-like:hover span {
+      color: #333;
+    }
+
+    main {
+      flex: 1;
+      max-width: 900px;
+      margin: 3rem auto 2rem;
+      padding: 0 1rem;
+      animation: fadeInUp 1s ease forwards;
+    }
+    @keyframes fadeInUp {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    @keyframes scaleClick {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+
+    h2 {
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    #searchInput {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 2rem auto;
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+    }
+
+    .places-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill,minmax(280px,1fr));
+      gap: 2rem;
+    }
+
+    .place-card {
+      background: rgba(255,255,255,0.15);
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+    .place-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(255,204,112,0.7);
+    }
+    .place-image {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+    .place-content {
+      padding: 1rem 1.2rem;
+    }
+    .place-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin-bottom: 0.3rem;
+    }
+    .place-desc {
+      font-size: 0.95rem;
+      line-height: 1.3;
+      color: #f0f0f0cc;
+      margin-bottom: 0.6rem;
+    }
+    .place-details {
+      font-size: 0.85rem;
+      color: #ddd;
+      font-style: italic;
+    }
+
+    /* Welcome Message */
+    .welcome-message {
+      text-align: center;
+      color: #ffcc70;
+      font-size: 1.2rem;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      animation: fadeIn 1s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Back to Top Button */
+    #backToTopBtn {
+      display: none; /* Hidden by default */
+      position: fixed; /* Fixed position */
+      bottom: 20px; /* Place the button at the bottom of the page */
+      right: 30px; /* Place the button 30px from the right */
+      z-index: 99; /* Make sure it does not overlap */
+      font-size: 24px; /* Increase font size */
+      border: none; /* Remove borders */
+      outline: none; /* Remove outline */
+      background-color: #ffcc70; /* Set a background color */
+      color: #222; /* Text color */
+      cursor: pointer; /* Add a mouse pointer on hover */
+      padding: 15px 18px; /* Some padding */
+      border-radius: 50%; /* Rounded corners */
+      opacity: 0.8; /* Initial transparency */
+      transition: opacity 0.3s ease, background-color 0.3s ease, transform 0.3s ease; /* Smooth transitions */
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    #backToTopBtn:hover {
+      opacity: 1; /* Full opacity on hover */
+      background-color: #ffb347; /* Darker background on hover */
+      transform: translateY(-5px) scale(1.05); /* Slightly move up and scale on hover */
+    }
+
+
+    /* Dark Mode */
+    body.dark-mode {
+      background:
+        linear-gradient(rgba(15,32,39,0.7), rgba(32,58,67,0.7)), /* Darker overlay for dark mode */
+        url("https://i.postimg.cc/Fs7FcN2G/bg.jpg") no-repeat center center fixed; /* Keep same background image */
+      background-size: cover;
+      color: #ddd;
+    }
+    body.dark-mode nav {
+      background: rgba(0, 0, 0, 0.8);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+    body.dark-mode nav h1 {
+        color: #fff;
+    }
+    body.dark-mode .nav-item .icon {
+        color: #bbb;
+    }
+    body.dark-mode .nav-item span {
+        color: #ccc;
+    }
+    body.dark-mode .nav-item.active {
+        background-color: #555;
+    }
+    body.dark-mode .nav-item.active .icon {
+        color: #ffcc70;
+    }
+    body.dark-mode .nav-item.active span {
+        color: #ffcc70;
+    }
+    body.dark-mode .nav-item:not(.active):hover {
+        background-color: #444;
+        color: #eee;
+    }
+    body.dark-mode .nav-item:not(.active):hover .icon {
+        color: #eee;
+    }
+    body.dark-mode .nav-item.button-like {
+        color: #ccc;
+    }
+    body.dark-mode .nav-item.button-like:hover {
+        background: #444;
+        color: #eee;
+    }
+    body.dark-mode .nav-item::after {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #222;
+    }
+    body.dark-mode .place-card {
+        background: rgba(255,255,255,0.05);
+        box-shadow: 0 8px 32px rgba(255,255,255,0.1);
+    }
+    body.dark-mode .place-card:hover {
+        box-shadow: 0 15px 40px rgba(255,204,112,0.9);
+    }
+    body.dark-mode #backToTopBtn {
+      background-color: #ffcc70;
+      color: #222;
+    }
+    body.dark-mode #backToTopBtn:hover {
+      background-color: #ffb347;
+    }
+
+    #loader {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, transform 0.5s ease; /* Add transform for bounce */
+    }
+    .spinner {
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #ffcc70;
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+
+    /* Keyframe Animations from home.html */
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes backgroundPulse {
+        0% { background-color: rgba(10,10,10,0.6); }
+        50% { background-color: rgba(20,20,20,0.7); }
+        100% { background-color: rgba(10,10,10,0.6); }
+    }
+    @keyframes iconBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav {
+        flex-direction: column;
+        padding: 10px 15px;
+        gap: 10px;
+        border-radius: 0;
+      }
+      .nav-items-container {
+        width: 100%;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .nav-item {
+        padding: 6px 8px;
+        font-size: 0.75rem;
+        min-width: unset;
+      }
+      .nav-item .icon {
+        font-size: 1.3rem;
+        margin-bottom: 2px;
+      }
+      .nav-item.button-like {
+        padding: 6px 8px;
+        font-size: 0.75rem;
+      }
+      .nav-item.button-like .icon {
+        font-size: 1rem;
+      }
+      main {
+        padding: 2rem 1rem;
+        margin: 2rem auto;
+      }
+      .places-grid {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 15px;
+      }
+      .place-card {
+        padding: 15px 10px;
+      }
+    }
+    @media (max-width: 480px) {
+      .nav-items-container {
+        justify-content: center;
+      }
+      .places-grid {
+        grid-template-columns: 1fr; /* Stack cards vertically on very small screens */
+        gap: 10px;
+      }
+      #backToTopBtn {
+        font-size: 20px;
+        padding: 12px 15px;
+        right: 20px;
+        bottom: 15px;
+      }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+<div id="loader"><div class="spinner"></div></div>
+
+<nav>
+  <h1 id="navTitle">
+    <img src="https://i.postimg.cc/26xCwyCJ/logo-removebg-preview.png" alt="Sri Lanka Logo" id="navLogo" />
+    Sri Lanka 🇱🇰
+  </h1>
+  <div class="nav-items-container">
+    <a href="home.html" class="nav-item" id="navHome" data-tooltip="Go to Home" data-initial-tooltip="Go to Home">
+      <i class="fas fa-home icon"></i>
+      <span>Home</span>
+    </a>
+    <a href="places.html" class="nav-item active" id="navPlaces" data-tooltip="Discover Places" data-initial-tooltip="Discover Places">
+      <i class="fa-solid fa-location-dot icon"></i>
+      <span>Places</span>
+    </a>
+    <a href="foods.html" class="nav-item" id="navFoods" data-tooltip="Explore Foods" data-initial-tooltip="Explore Foods">
+      <i class="fa fa-cutlery" style="font-size: 25px; margin-bottom: 4px;"></i>
+      <span>Foods</span>
+    </a>
+    <a href="about.html" class="nav-item" id="navAbout" data-tooltip="Learn About Us" data-initial-tooltip="Learn About Us">
+      <i class="fas fa-info-circle icon"></i>
+      <span>About Us</span>
+    </a>
+   
+    <a href="profile.html" class="nav-item" id="navProfile" data-tooltip="View Your Profile" data-initial-tooltip="View Your Profile">
+      <i class="fas fa-user icon"></i>
+      <span>Profile</span>
+    </a>
+     <a href="animals.html" class="nav-item">
+        <i class="fas fa-paw icon"></i>
+        <span>Animals</span>
+      </a>
+    <button id="toggleLangBtn" class="nav-item button-like" data-tooltip="Change Language" data-initial-tooltip="Change Language">
+      <i class="fas fa-language icon"></i>
+      <span>සිංහල / English</span>
+    </button>
+    <button id="toggleThemeBtn" class="nav-item button-like" data-tooltip="Toggle Dark/Light Mode" data-initial-tooltip="Toggle Dark/Light Mode">
+      <i class="fas fa-moon icon"></i>
+      <span>Dark Mode</span>
+    </button>
+    <button id="logoutBtn" class="nav-item button-like" data-tooltip="Logout from Account" data-initial-tooltip="Logout from Account">
+      <i class="fas fa-sign-out-alt icon"></i>
+      <span>Logout</span>
+    </button>
+  </div>
+</nav>
+
+<div id="welcomeMessage" class="welcome-message"></div>
+<main>
+  <h2 id="pageTitle">Beautiful Places to Visit</h2>
+  <input type="text" id="searchInput" placeholder="Search places..." />
+  <div class="places-grid" id="placesGrid">
+  </div>
+</main>
+<button onclick="topFunction()" id="backToTopBtn" title="Go to top">⬆️</button>
+<script>
+  // Firebase config (use your own config here)
+  const firebaseConfig = {
+    apiKey: "AIzaSyChZ2uQ8KJ1y_Rw_GavekFVa_xNgHprbF8",
+    authDomain: "srilanka-app-9f35a.firebaseapp.com",
+    projectId: "srilanka-app-9f35a",
+    storageBucket: "srilanka-app-9f35a.appspot.com",
+    messagingSenderId: "1067706065941",
+    appId: "1:1067706065941:web:74792e46a3038639b95a1c"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+
+  const navTitle = document.getElementById('navTitle');
+  const pageTitle = document.getElementById('pageTitle');
+  // Corrected: Get references to all nav items
+  const navHome = document.getElementById('navHome');
+  const navPlaces = document.getElementById('navPlaces');
+  const navFoods = document.getElementById('navFoods');
+  const navAbout = document.getElementById('navAbout');
+  const navContact = document.getElementById('navContact');
+  const navProfile = document.getElementById('navProfile');
+
+  const toggleLangBtn = document.getElementById('toggleLangBtn');
+  const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const placesGrid = document.getElementById('placesGrid');
+  const searchInput = document.getElementById('searchInput');
+  const welcomeMessage = document.getElementById('welcomeMessage');
+  const backToTopBtn = document.getElementById('backToTopBtn');
+  const loader = document.getElementById('loader');
+
+  let isSinhala = false;
+  let currentUserEmail = '';
+
+  // Simulate loading
+  window.addEventListener('load', () => {
+    loader.style.opacity = '0';
+    loader.style.transform = 'scale(1.2)'; /* Add a slight bounce out */
+    setTimeout(() => {
+      loader.style.display = 'none';
+    }, 500); // Match opacity transition
+  });
+
+
+  // Extended places data with more details
+  const places = [
+    { titleEn: "Sigiriya Rock Fortress", titleSi: "සීගිරිය", descEn: "A UNESCO World Heritage site famous for its ancient rock fortress and frescoes.", descSi: "පැරණි ගලක බලකොටුවක් සහ සෙරින කැටයම්වලින් ප්‍රසිද්ධ යූනෙස්කෝ ලෝක උරුමයක්.", locationEn: "Central Province", locationSi: "මධ්‍යම පළාත", bestTimeEn: "December to April", bestTimeSi: "දෙසැම්බර් සිට අප්‍රේල්", image: "https://i.postimg.cc/XYvQzNbW/sigiriya.jpg" },
+    { titleEn: "Temple of the Sacred Tooth Relic", titleSi: "දළදා මාළිගාව", descEn: "Located in Kandy, it houses the relic of the tooth of the Buddha.", descSi: "මහනුවර පිහිටි මෙය බුදුන් වහන්සේගේ දන්ත ධාතූන් වහන්සේ තැන්පත් කර ඇති ස්ථානයයි.", locationEn: "Kandy", locationSi: "මහනුවර", bestTimeEn: "All year round", bestTimeSi: "වසර පුරාම", image: "https://i.postimg.cc/QNkmNKNs/kandy.jpg" },
+    { titleEn: "Galle Fort", titleSi: "ගාලු කොටුව", descEn: "A UNESCO World Heritage site, a historic and architectural marvel.", descSi: "යූනෙස්කෝ ලෝක උරුමයක් වන මෙය ඓතිහාසික හා වාස්තුවිද්‍යාත්මක ආශ්චර්යයකි.", locationEn: "Galle", locationSi: "ගාල්ල", bestTimeEn: "November to April", bestTimeSi: "නොවැම්බර් සිට අප්‍රේල්", image: "https://i.postimg.cc/N0H835C3/gllefort.jpg" },
+    { titleEn: "Mirissa Beach", titleSi: "මිරිස්ස වෙරළ", descEn: "Known for its stunning crescent-shaped beach and whale watching.", descSi: "අලංකාර වක්වූ වෙරළ තීරය සහ තල්මසුන් නැරඹීම සඳහා ප්‍රසිද්ධයි.", locationEn: "Southern Province", locationSi: "දකුණු පළාත", bestTimeEn: "December to March", bestTimeSi: "දෙසැම්බර් සිට මාර්තු", image: "https://i.postimg.cc/BbqxPNZ3/mirissa.jpg" },
+    { titleEn: "Ella", titleSi: "ඇල්ල", descEn: "A small town in the Badulla District, known for its scenic beauty and hiking trails.", descSi: "බදුල්ල දිස්ත්‍රික්කයේ පිහිටි කුඩා නගරයක්, සුන්දර දර්ශන සහ කඳු නැගීමේ මංපෙත් සඳහා ප්‍රසිද්ධයි.", locationEn: "Badulla District", locationSi: "බදුල්ල දිස්ත්‍රික්කය", bestTimeEn: "January to May & July to December", bestTimeSi: "ජනවාරි සිට මැයි සහ ජූලි සිට දෙසැම්බර්", image: "https://i.postimg.cc/Kv8PZ9sr/ella.jpg" },
+    { titleEn: "Anuradhapura Ancient City", titleSi: "අනුරාධපුර පුරාණ නගරය", descEn: "One of the ancient capitals of Sri Lanka, famous for its well-preserved ruins.", descSi: "ශ්‍රී ලංකාවේ පැරණි අගනගරවලින් එකක්, හොඳින් සංරක්ෂණය කරන ලද නටබුන් සඳහා ප්‍රසිද්ධයි.", locationEn: "North Central Province", locationSi: "උතුරු මැද පළාත", bestTimeEn: "May to September", bestTimeSi: "මැයි සිට සැප්තැම්බර්", image: "https://i.postimg.cc/0QvShZwS/anuradhapura.jpg" },
+    { titleEn: "Polonnaruwa Ancient City", titleSi: "පොළොන්නරුව පුරාණ නගරය", descEn: "Another ancient capital of Sri Lanka, known for its archaeological sites.", descSi: "ශ්‍රී ලංකාවේ තවත් පැරණි අගනගරයක්, පුරාවිද්‍යා ස්ථාන සඳහා ප්‍රසිද්ධයි.", locationEn: "North Central Province", locationSi: "උතුරු මැද පළාත", bestTimeEn: "May to September", bestTimeSi: "මැයි සිට සැප්තැම්බර්", image: "https://i.postimg.cc/BQbFWjXm/polonnaruwa.jpg" },
+    { titleEn: "Dambulla Cave Temple", titleSi: "දඹුල්ල ලෙන් විහාරය", descEn: "A UNESCO World Heritage site, a vast cave complex with Buddha images and murals.", descSi: "යූනෙස්කෝ ලෝක උරුමයක් වන මෙය බුදු පිළිම සහ බිතුසිතුවම් සහිත විශාල ලෙන් සංකීර්ණයකි.", locationEn: "Central Province", locationSi: "මධ්‍යම පළාත", bestTimeEn: "January to May", bestTimeSi: "ජනවාරි සිට මැයි", image: "https://i.postimg.cc/q7V6CQQF/dambulla.jpg" },
+    { titleEn: "Yala National Park", titleSi: "යාල ජාතික වනෝද්‍යානය", descEn: "Famous for its wildlife, especially leopards, elephants, and birds.", descSi: "විශේෂයෙන් දිවියන්, අලි ඇතුන් සහ පක්ෂීන් වැනි වනජීවීන් සඳහා ප්‍රසිද්ධයි.", locationEn: "Southern Province", locationSi: "දකුණු පළාත", bestTimeEn: "February to July", bestTimeSi: "පෙබරවාරි සිට ජූලි", image: "https://i.postimg.cc/1tygvtkc/yala.jpg" },
+    { titleEn: "Horton Plains National Park", titleSi: "හෝර්ටන් තැන්න ජාතික වනෝද්‍යානය", descEn: "Known for World's End and Baker's Falls, a beautiful plateau.", descSi: "ලෝක අන්තය සහ බේකර්ස් දිය ඇල්ල සඳහා ප්‍රසිද්ධ සුන්දර සානුවකි.", locationEn: "Central Province", locationSi: "මධ්‍යම පළාත", bestTimeEn: "January to March & July to September", bestTimeSi: "ජනවාරි සිට මාර්තු සහ ජූලි සිට සැප්තැම්බර්", image: "https://i.postimg.cc/MHFvZYvd/nuwra.jpg" }
+  ];
+
+  function renderPlaces(filter = '') {
+    placesGrid.innerHTML = '';
+    const filteredPlaces = places.filter(place =>
+      place.titleEn.toLowerCase().includes(filter.toLowerCase()) ||
+      place.titleSi.toLowerCase().includes(filter.toLowerCase()) ||
+      place.descEn.toLowerCase().includes(filter.toLowerCase()) ||
+      place.descSi.toLowerCase().includes(filter.toLowerCase()) ||
+      place.locationEn.toLowerCase().includes(filter.toLowerCase()) ||
+      place.locationSi.toLowerCase().includes(filter.toLowerCase())
+    );
+
+    filteredPlaces.forEach(place => {
+      const placeCard = document.createElement('div');
+      placeCard.classList.add('place-card');
+      placeCard.innerHTML = `
+        <img src="${place.image}" alt="${isSinhala ? place.titleSi : place.titleEn}" class="place-image">
+        <div class="place-content">
+          <h3 class="place-title">${isSinhala ? place.titleSi : place.titleEn}</h3>
+          <p class="place-desc">${isSinhala ? place.descSi : place.descEn}</p>
+          <p class="place-details"><strong>${isSinhala ? 'ස්ථානය' : 'Location'}:</strong> ${isSinhala ? place.locationSi : place.locationEn}</p>
+          <p class="place-details"><strong>${isSinhala ? 'වඩාත් සුදුසු කාලය' : 'Best Time to Visit'}:</strong> ${isSinhala ? place.bestTimeSi : place.bestTimeEn}</p>
+        </div>
+      `;
+      placesGrid.appendChild(placeCard);
+    });
+  }
+
+  // Initial render when the page loads
+  document.addEventListener('DOMContentLoaded', () => {
+    renderPlaces(); // Call without a filter to show all places initially
+  });
+
+
+  // Search functionality
+  searchInput.addEventListener('keyup', () => {
+    renderPlaces(searchInput.value);
+  });
+
+  // Language toggle functionality
+  const translations = {
+    english: {
+      navTitle: "Sri Lanka 🇱🇰",
+      pageTitle: "Beautiful Places to Visit",
+      navHome: "Home",
+      navPlaces: "Places",
+      navFoods: "Foods",
+      navAbout: "About Us",
+      navContact: "Contact",
+      navProfile: "Profile",
+      toggleLangBtn: "සිංහල / English",
+      toggleThemeBtn: "🌙 Dark Mode",
+      logoutBtn: "🔓 Logout",
+      searchInputPlaceholder: "Search places...",
+      welcomeMessage: (email) => email ? `Welcome, ${email}!` : 'Welcome to Places!',
+      bestTimeLabel: "Best Time to Visit:",
+      locationLabel: "Location:"
+    },
+    sinhala: {
+      navTitle: "ශ්‍රී ලංකා 🇱🇰",
+      pageTitle: "නරඹන්න සුන්දර ස්ථාන",
+      navHome: "මුල් පිටුව",
+      navPlaces: "ස්ථාන",
+      navFoods: "ආහාර",
+      navAbout: "අප ගැන",
+      navContact: "අමතන්න",
+      navProfile: "පැතිකඩ",
+      toggleLangBtn: "සිංහල / English",
+      toggleThemeBtn: "🌞 දිවා තේමාව",
+      logoutBtn: "🔓 පිටවීම",
+      searchInputPlaceholder: "ස්ථාන සොයන්න...",
+      welcomeMessage: (email) => email ? `ආයුබෝවන්, ${email}!` : 'ස්ථාන වෙත සාදරයෙන් පිළිගනිමු!',
+      bestTimeLabel: "වඩාත් සුදුසු කාලය:",
+      locationLabel: "ස්ථානය:"
+    }
+  };
+
+  function updateWelcomeMessage() {
+    if (auth.currentUser) {
+      currentUserEmail = auth.currentUser.email;
+    } else {
+      currentUserEmail = ''; // Clear if logged out
+    }
+    welcomeMessage.textContent = isSinhala ? translations.sinhala.welcomeMessage(currentUserEmail) : translations.english.welcomeMessage(currentUserEmail);
+  }
+
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      updateWelcomeMessage();
+    } else {
+      updateWelcomeMessage(); // Update even if no user to show generic message
+    }
+  });
+
+
+  toggleLangBtn.addEventListener('click', () => {
+    isSinhala = !isSinhala;
+    navTitle.textContent = isSinhala ? translations.sinhala.navTitle : translations.english.navTitle;
+    pageTitle.textContent = isSinhala ? translations.sinhala.pageTitle : translations.english.pageTitle;
+
+    // Update nav items' text and tooltips
+    navHome.innerHTML = `<i class="fas fa-home icon"></i> <span>${isSinhala ? translations.sinhala.navHome : translations.english.navHome}</span>`;
+    navPlaces.innerHTML = `<i class="fa-solid fa-location-dot icon"></i> <span>${isSinhala ? translations.sinhala.navPlaces : translations.english.navPlaces}</span>`;
+    navFoods.innerHTML = `<i class="fa fa-cutlery" style="font-size: 25px; margin-bottom: 4px;"></i> <span>${isSinhala ? translations.sinhala.navFoods : translations.english.navFoods}</span>`;
+    navAbout.innerHTML = `<i class="fas fa-info-circle icon"></i> <span>${isSinhala ? translations.sinhala.navAbout : translations.english.navAbout}</span>`;
+    navContact.innerHTML = `<i class="fas fa-envelope icon"></i> <span>${isSinhala ? translations.sinhala.navContact : translations.english.navContact}</span>`;
+    navProfile.innerHTML = `<i class="fas fa-user icon"></i> <span>${isSinhala ? translations.sinhala.navProfile : translations.english.navProfile}</span>`;
+
+
+    toggleLangBtn.querySelector('span').textContent = translations.english.toggleLangBtn; // This button's text is always "Sinhala / English"
+    toggleThemeBtn.querySelector('span').textContent = document.body.classList.contains('dark-mode') ? (isSinhala ? 'අඳුරු තේමාව' : 'Dark Mode') : (isSinhala ? 'දිවා තේමාව' : 'Light Mode');
+    logoutBtn.querySelector('span').textContent = isSinhala ? translations.sinhala.logoutBtn.replace('🔓 ', '') : translations.english.logoutBtn.replace('🔓 ', '');
+    searchInput.placeholder = isSinhala ? translations.sinhala.searchInputPlaceholder : translations.english.searchInputPlaceholder;
+
+    // Update data-tooltip attributes for all nav items
+    document.querySelectorAll('.nav-item').forEach(item => {
+        const initialTooltip = item.getAttribute('data-initial-tooltip');
+        if (isSinhala) {
+            // Map English tooltip to Sinhala equivalent if available
+            if (initialTooltip === 'Go to Home') item.setAttribute('data-tooltip', 'මුල් පිටුවට යන්න');
+            else if (initialTooltip === 'Discover Places') item.setAttribute('data-tooltip', 'ස්ථාන සොයා බලන්න');
+            else if (initialTooltip === 'Explore Foods') item.setAttribute('data-tooltip', 'ආහාර ගවේෂණය කරන්න');
+            else if (initialTooltip === 'Learn About Us') item.setAttribute('data-tooltip', 'අප ගැන ඉගෙන ගන්න');
+            else if (initialTooltip === 'Contact Us') item.setAttribute('data-tooltip', 'අප අමතන්න');
+            else if (initialTooltip === 'View Your Profile') item.setAttribute('data-tooltip', 'ඔබේ පැතිකඩ බලන්න');
+            else if (initialTooltip === 'Change Language') item.setAttribute('data-tooltip', 'භාෂාව වෙනස් කරන්න');
+            else if (initialTooltip === 'Toggle Dark/Light Mode') item.setAttribute('data-tooltip', 'අඳුරු/ආලෝක මාදිලිය මාරු කරන්න');
+            else if (initialTooltip === 'Logout from Account') item.setAttribute('data-tooltip', 'ගිණුමෙන් පිටවෙන්න');
+        } else {
+            item.setAttribute('data-tooltip', initialTooltip);
+        }
+    });
+
+    updateWelcomeMessage(); // Update welcome message on language toggle
+    renderPlaces(searchInput.value); // Re-render places to update titles/descriptions and reapply current search filter
+  });
+
+  // Dark / Light mode toggle
+  toggleThemeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    if (document.body.classList.contains('dark-mode')) {
+      toggleThemeBtn.querySelector('span').textContent = isSinhala ? 'අඳුරු තේමාව' : 'Dark Mode';
+    } else {
+      toggleThemeBtn.querySelector('span').textContent = isSinhala ? 'දිවා තේමාව' : 'Light Mode';
+    }
+  });
+
+  // Logout
+  logoutBtn.addEventListener('click', () => {
+    auth.signOut().then(() => {
+      window.location.href = 'login.html';
+    });
+  });
+
+  // When the user scrolls down 200px from the top of the document, show the button
+  window.onscroll = function() {scrollFunction()};
+
+  function scrollFunction() {
+    if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+      backToTopBtn.style.display = "block";
+    } else {
+      backToTopBtn.style.display = "none";
+    }
+  }
+
+  // When the user clicks on the button, scroll to the top of the document
+  function topFunction() {
+    document.body.scrollTop = 0; // For Safari
+    document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+  }
+</script>
+</body>
+</html>
